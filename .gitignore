@@ -15,3 +15,4 @@ resources/
 /resources/platform/web/*
 !/resources/platform/web/shell.html
 resources/
+!/svelte/resources/

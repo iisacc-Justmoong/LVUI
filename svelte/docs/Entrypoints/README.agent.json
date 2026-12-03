@@ -1,0 +1,390 @@
+{
+  "format": "iisacc.agent-document",
+  "schema_version": 1,
+  "document_id": "urn:iisacc:document:19e342b2261bf95486b0ceca7d845ae4d7e58e726e44647387118fec350e7881",
+  "project": {
+    "id": "urn:iisacc:project:SDK%2FLVUI%2Fsvelte",
+    "name": "LVUI-Svelte",
+    "root": "SDK/LVUI/svelte",
+    "kind": "sdk"
+  },
+  "source": {
+    "path": "README.md",
+    "sha256": "3805f604367b60fa78be7dc0bad908e398d099ce725123287cbc69c6d7aedaf5",
+    "bytes": 3461,
+    "line_count": 81,
+    "encoding": "utf-8",
+    "language": "en"
+  },
+  "document": {
+    "title": "LVUI-Svelte",
+    "role": "overview",
+    "authority": "markdown_source"
+  },
+  "blocks": [
+    {
+      "kind": "heading",
+      "start_line": 1,
+      "end_line": 1,
+      "raw": "# LVUI-Svelte\n",
+      "level": 1,
+      "title": "LVUI-Svelte",
+      "id": "b000001"
+    },
+    {
+      "kind": "blank",
+      "start_line": 2,
+      "end_line": 2,
+      "raw": "\n",
+      "id": "b000002"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 3,
+      "end_line": 7,
+      "raw": "LVUI-Svelte is a Svelte 5 visual component library using the LVUI design tokens.\nIt keeps the 59 component tag names exported by `lvrs-svelte@0.2.1`. Svelte and\nthe browser provide the component and HTML execution environment; native LVUI,\niiGUI, Qt, WebAssembly, application state management, and routing are not\ndependencies of this package.\n",
+      "id": "b000003"
+    },
+    {
+      "kind": "blank",
+      "start_line": 8,
+      "end_line": 8,
+      "raw": "\n",
+      "id": "b000004"
+    },
+    {
+      "kind": "heading",
+      "start_line": 9,
+      "end_line": 9,
+      "raw": "## Build and use\n",
+      "level": 2,
+      "title": "Build and use",
+      "id": "b000005"
+    },
+    {
+      "kind": "blank",
+      "start_line": 10,
+      "end_line": 10,
+      "raw": "\n",
+      "id": "b000006"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 11,
+      "end_line": 11,
+      "raw": "The package is private and intended for local use. Build and verify this source:\n",
+      "id": "b000007"
+    },
+    {
+      "kind": "blank",
+      "start_line": 12,
+      "end_line": 12,
+      "raw": "\n",
+      "id": "b000008"
+    },
+    {
+      "kind": "fenced_code",
+      "start_line": 13,
+      "end_line": 19,
+      "raw": "```sh\nnpm ci\nnpm run build\nnpm test\nnpm run check\nnpm pack --ignore-scripts --pack-destination build\n```\n",
+      "language": "sh",
+      "code": "npm ci\nnpm run build\nnpm test\nnpm run check\nnpm pack --ignore-scripts --pack-destination build\n",
+      "closed": true,
+      "id": "b000009"
+    },
+    {
+      "kind": "blank",
+      "start_line": 20,
+      "end_line": 20,
+      "raw": "\n",
+      "id": "b000010"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 21,
+      "end_line": 21,
+      "raw": "Install the resulting `build/lvui-svelte-0.1.0.tgz` in the consumer project:\n",
+      "id": "b000011"
+    },
+    {
+      "kind": "blank",
+      "start_line": 22,
+      "end_line": 22,
+      "raw": "\n",
+      "id": "b000012"
+    },
+    {
+      "kind": "fenced_code",
+      "start_line": 23,
+      "end_line": 25,
+      "raw": "```sh\nnpm install /path/to/lvui-svelte-0.1.0.tgz\n```\n",
+      "language": "sh",
+      "code": "npm install /path/to/lvui-svelte-0.1.0.tgz\n",
+      "closed": true,
+      "id": "b000013"
+    },
+    {
+      "kind": "blank",
+      "start_line": 26,
+      "end_line": 26,
+      "raw": "\n",
+      "id": "b000014"
+    },
+    {
+      "kind": "fenced_code",
+      "start_line": 27,
+      "end_line": 38,
+      "raw": "```svelte\n<script>\n  import { InputField, PanelMaterial, PushButton } from 'lvui-svelte';\n\n  let name = $state('');\n</script>\n\n<PanelMaterial>\n  <InputField label=\"Project name\" bind:text={name} />\n  <PushButton text=\"Create\" onclick={() => console.log(name)} />\n</PanelMaterial>\n```\n",
+      "language": "svelte",
+      "code": "<script>\n  import { InputField, PanelMaterial, PushButton } from 'lvui-svelte';\n\n  let name = $state('');\n</script>\n\n<PanelMaterial>\n  <InputField label=\"Project name\" bind:text={name} />\n  <PushButton text=\"Create\" onclick={() => console.log(name)} />\n</PanelMaterial>\n",
+      "closed": true,
+      "id": "b000015"
+    },
+    {
+      "kind": "blank",
+      "start_line": 39,
+      "end_line": 39,
+      "raw": "\n",
+      "id": "b000016"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 40,
+      "end_line": 42,
+      "raw": "The package entry imports its stylesheet. A consumer can also import\n`lvui-svelte/styles.css` explicitly. CSS, component sources, declarations,\nand the generated LVUI tokens are included in the package.\n",
+      "id": "b000017"
+    },
+    {
+      "kind": "blank",
+      "start_line": 43,
+      "end_line": 43,
+      "raw": "\n",
+      "id": "b000018"
+    },
+    {
+      "kind": "heading",
+      "start_line": 44,
+      "end_line": 44,
+      "raw": "## Component tags\n",
+      "level": 2,
+      "title": "Component tags",
+      "id": "b000019"
+    },
+    {
+      "kind": "blank",
+      "start_line": 45,
+      "end_line": 45,
+      "raw": "\n",
+      "id": "b000020"
+    },
+    {
+      "kind": "list",
+      "start_line": 46,
+      "end_line": 59,
+      "raw": "- Controls: `AbstractButton`, `AbstractInputBar`, `CheckBox`, `CodeEditor`,\n  `ColorPicker`, `ColorPickerButton`, `ComboBox`, `DropdownButton`, `HelpButton`,\n  `Icon`, `IconButton`, `IconMenuButton`, `IconSegmentedControl`, `InputField`,\n  `Label`, `LabelButton`, `LabelMenuButton`, `LabelSegmentedControl`, `ProgressBar`,\n  `PushButton`, `RadioButton`, `Slider`, `Stepper`, `Table`, `TableCellItem`,\n  `TableHeader`, `TableRow`, `TextEditor`, and `ToggleSwitch`.\n- Lists and menus: `ContextMenu`, `ContextMenuDivider`, `ContextMenuItem`,\n  `Hierarchy`, `HierarchyItem`, `HierarchyList`, `HierarchyToolbar`, `Link`,\n  `List`, `ListFooter`, `ListItem`, `ListItemComposite`, `ListItemSelector`,\n  `ListToolbar`, `Menu`, `MenuDivider`, `MenuItem`, and `ToolbarButton`.\n- Surfaces: `Alert`, `AlertButton`, `AppCard`, `Card`, `MaterialSurface`, `Modal`,\n  `PanelMaterial`, `Popover`, `Sheet`, `Tooltip`, and `WindowMaterial`.\n- Compatibility container: `LvrsThemeProvider`. This retains the old tag name;\n  it does not apply an arbitrary or global theme.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "Controls: `AbstractButton`, `AbstractInputBar`, `CheckBox`, `CodeEditor`, `ColorPicker`, `ColorPickerButton`, `ComboBox`, `DropdownButton`, `HelpButton`, `Icon`, `IconButton`, `IconMenuButton`, `IconSegmentedControl`, `InputField`, `Label`, `LabelButton`, `LabelMenuButton`, `LabelSegmentedControl`, `ProgressBar`, `PushButton`, `RadioButton`, `Slider`, `Stepper`, `Table`, `TableCellItem`, `TableHeader`, `TableRow`, `TextEditor`, and `ToggleSwitch`.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Lists and menus: `ContextMenu`, `ContextMenuDivider`, `ContextMenuItem`, `Hierarchy`, `HierarchyItem`, `HierarchyList`, `HierarchyToolbar`, `Link`, `List`, `ListFooter`, `ListItem`, `ListItemComposite`, `ListItemSelector`, `ListToolbar`, `Menu`, `MenuDivider`, `MenuItem`, and `ToolbarButton`.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Surfaces: `Alert`, `AlertButton`, `AppCard`, `Card`, `MaterialSurface`, `Modal`, `PanelMaterial`, `Popover`, `Sheet`, `Tooltip`, and `WindowMaterial`.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Compatibility container: `LvrsThemeProvider`. This retains the old tag name; it does not apply an arbitrary or global theme.",
+          "checked": null
+        }
+      ],
+      "id": "b000021"
+    },
+    {
+      "kind": "blank",
+      "start_line": 60,
+      "end_line": 60,
+      "raw": "\n",
+      "id": "b000022"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 61,
+      "end_line": 65,
+      "raw": "The compatibility promise covers tag names, not every legacy property, event,\ntheme API, or motion utility. Native HTML controls and local visual interaction\nare used for forms and disclosure. See the [contract](docs/Contract.md) for the\nscope and verification limits, and the [structured document index](docs/agent-index.json)\nfor agent-readable documentation.\n",
+      "id": "b000023"
+    },
+    {
+      "kind": "blank",
+      "start_line": 66,
+      "end_line": 66,
+      "raw": "\n",
+      "id": "b000024"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 67,
+      "end_line": 70,
+      "raw": "The local-only [visual audit fixture](docs/VisualAudit.md) renders all 59 tags\nand provides controls for opening overlays. Run it from this directory with\n`node node_modules/vite/bin/vite.js --config resources/visual-audit/vite.config.js`.\nThe fixture is a development resource and is not part of the published package.\n",
+      "id": "b000025"
+    },
+    {
+      "kind": "blank",
+      "start_line": 71,
+      "end_line": 71,
+      "raw": "\n",
+      "id": "b000026"
+    },
+    {
+      "kind": "heading",
+      "start_line": 72,
+      "end_line": 72,
+      "raw": "## Design source and license\n",
+      "level": 2,
+      "title": "Design source and license",
+      "id": "b000027"
+    },
+    {
+      "kind": "blank",
+      "start_line": 73,
+      "end_line": 73,
+      "raw": "\n",
+      "id": "b000028"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 74,
+      "end_line": 78,
+      "raw": "`npm run tokens` regenerates `src/theme.css` and the native color input default\nfrom the parent repository's LVUI token catalog. `npm run build` checks those\ngenerated files before packaging. The distributed output does not need the\ncatalog. Web backdrop filters approximate native materials and have not been\nverified for pixel-identical rendering across browsers.\n",
+      "id": "b000029"
+    },
+    {
+      "kind": "blank",
+      "start_line": 79,
+      "end_line": 79,
+      "raw": "\n",
+      "id": "b000030"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 80,
+      "end_line": 81,
+      "raw": "Adapted component structures and SVG assets remain under AGPL-3.0-only; see\n[LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).\n",
+      "id": "b000031"
+    }
+  ],
+  "outline": [
+    {
+      "block_id": "b000001",
+      "parent_id": null,
+      "level": 1,
+      "title": "LVUI-Svelte",
+      "anchor": "lvui-svelte",
+      "start_line": 1
+    },
+    {
+      "block_id": "b000005",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "Build and use",
+      "anchor": "build-and-use",
+      "start_line": 9
+    },
+    {
+      "block_id": "b000019",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "Component tags",
+      "anchor": "component-tags",
+      "start_line": 44
+    },
+    {
+      "block_id": "b000027",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "Design source and license",
+      "anchor": "design-source-and-license",
+      "start_line": 72
+    }
+  ],
+  "indexes": {
+    "directive_candidates": [
+      {
+        "block_id": "b000025",
+        "line": 67,
+        "text": "The local-only [visual audit fixture](docs/VisualAudit.md) renders all 59 tags",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000031",
+        "line": 80,
+        "text": "Adapted component structures and SVG assets remain under AGPL-3.0-only; see",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      }
+    ],
+    "commands": [
+      {
+        "block_id": "b000009",
+        "language": "sh",
+        "code": "npm ci\nnpm run build\nnpm test\nnpm run check\nnpm pack --ignore-scripts --pack-destination build\n"
+      },
+      {
+        "block_id": "b000013",
+        "language": "sh",
+        "code": "npm install /path/to/lvui-svelte-0.1.0.tgz\n"
+      }
+    ],
+    "links": [
+      {
+        "block_id": "b000023",
+        "label": "contract",
+        "target": "docs/Contract.md",
+        "kind": "relative",
+        "line": 63
+      },
+      {
+        "block_id": "b000023",
+        "label": "structured document index",
+        "target": "docs/agent-index.json",
+        "kind": "relative",
+        "line": 64
+      },
+      {
+        "block_id": "b000025",
+        "label": "visual audit fixture",
+        "target": "docs/VisualAudit.md",
+        "kind": "relative",
+        "line": 67
+      },
+      {
+        "block_id": "b000031",
+        "label": "LICENSE",
+        "target": "LICENSE",
+        "kind": "relative",
+        "line": 81
+      },
+      {
+        "block_id": "b000031",
+        "label": "NOTICE.md",
+        "target": "NOTICE.md",
+        "kind": "relative",
+        "line": 81
+      }
+    ],
+    "tables": []
+  },
+  "provenance": {
+    "generator": "codex-document-projection",
+    "version": "1.0.0",
+    "profile": "lossless-blocks-v1",
+    "derived": true
+  }
+}

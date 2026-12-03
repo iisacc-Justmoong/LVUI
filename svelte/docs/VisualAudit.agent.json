@@ -1,0 +1,238 @@
+{
+  "format": "iisacc.agent-document",
+  "schema_version": 1,
+  "document_id": "urn:iisacc:document:fd1380b64b4362d16cd7df30dfdd1c1ae89bfacb10043b16a7dab6f4dcfdb12e",
+  "project": {
+    "id": "urn:iisacc:project:SDK%2FLVUI%2Fsvelte",
+    "name": "LVUI-Svelte",
+    "root": "SDK/LVUI/svelte",
+    "kind": "sdk"
+  },
+  "source": {
+    "path": "docs/VisualAudit.md",
+    "sha256": "97586d8143df6850d909a2f2047fbb6d91572bcfb6d09fca7f88a93fd999571a",
+    "bytes": 2733,
+    "line_count": 44,
+    "encoding": "utf-8",
+    "language": "ko"
+  },
+  "document": {
+    "title": "LVUI-Svelte 브라우저 시각 검증",
+    "role": "guide",
+    "authority": "markdown_source"
+  },
+  "blocks": [
+    {
+      "kind": "heading",
+      "start_line": 1,
+      "end_line": 1,
+      "raw": "# LVUI-Svelte 브라우저 시각 검증\n",
+      "level": 1,
+      "title": "LVUI-Svelte 브라우저 시각 검증",
+      "id": "b000001"
+    },
+    {
+      "kind": "blank",
+      "start_line": 2,
+      "end_line": 2,
+      "raw": "\n",
+      "id": "b000002"
+    },
+    {
+      "kind": "heading",
+      "start_line": 3,
+      "end_line": 3,
+      "raw": "## 대상과 재현\n",
+      "level": 2,
+      "title": "대상과 재현",
+      "id": "b000003"
+    },
+    {
+      "kind": "blank",
+      "start_line": 4,
+      "end_line": 4,
+      "raw": "\n",
+      "id": "b000004"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 5,
+      "end_line": 9,
+      "raw": "2026-12-03에 로컬 Vite 갤러리를 실제 인앱 브라우저에서 열고\n`lvrs-svelte@0.2.1`과 이름이 같은 59개 태그의 기본 표본을 확인했다.\n`Alert`, `Modal`, `Sheet`, `ContextMenu`, `Tooltip`은 닫힌 태그뿐 아니라\n열린 화면도 확인했다. 색상 선택기의 최근 색상을 눌러 색상 견본과 Hex 값이\n함께 바뀌는 것을 확인했다. 모든 태그의 표본에 렌더링된 요소가 있는지 확인했다.\n",
+      "id": "b000005"
+    },
+    {
+      "kind": "blank",
+      "start_line": 10,
+      "end_line": 10,
+      "raw": "\n",
+      "id": "b000006"
+    },
+    {
+      "kind": "fenced_code",
+      "start_line": 11,
+      "end_line": 14,
+      "raw": "```sh\nnpm ci\nnode node_modules/vite/bin/vite.js --config resources/visual-audit/vite.config.js\n```\n",
+      "language": "sh",
+      "code": "npm ci\nnode node_modules/vite/bin/vite.js --config resources/visual-audit/vite.config.js\n",
+      "closed": true,
+      "id": "b000007"
+    },
+    {
+      "kind": "blank",
+      "start_line": 15,
+      "end_line": 15,
+      "raw": "\n",
+      "id": "b000008"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 16,
+      "end_line": 19,
+      "raw": "서버는 `127.0.0.1:4173`에서만 수신한다. `resources/visual-audit/Audit.svelte`가\n검증용 콘텐츠를 제공하며 배포물에는 포함되지 않는다. 갤러리는 컴포넌트에 전역\n`box-sizing` 초기화를 적용하지 않는다. 이번 실행의 전후 스크린샷은 로컬\n`build/visual-audit/`에 보관하며 빌드 정리 시 삭제될 수 있다.\n",
+      "id": "b000009"
+    },
+    {
+      "kind": "blank",
+      "start_line": 20,
+      "end_line": 20,
+      "raw": "\n",
+      "id": "b000010"
+    },
+    {
+      "kind": "heading",
+      "start_line": 21,
+      "end_line": 21,
+      "raw": "## 비교 기준과 수정\n",
+      "level": 2,
+      "title": "비교 기준과 수정",
+      "id": "b000011"
+    },
+    {
+      "kind": "blank",
+      "start_line": 22,
+      "end_line": 22,
+      "raw": "\n",
+      "id": "b000012"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 23,
+      "end_line": 28,
+      "raw": "기준은 iisacc의 [LVUI Figma 파일](https://www.figma.com/design/0GkItQYSNIR0lZ3iJhfJzc)과\n같은 저장소의 LVUI 스타일 토큰이다. 주요 비교 노드는 CheckBox `44:724`,\nInputField `114:179`, Slider `879:6541`, Stepper `254:506`,\nColorPicker `885:43344`, Table `203:4366`, ContextMenu `331:9332`,\nCard File `852:1009`, Alert `106:282`, Sheet `921:3`, Popover `997:24`,\nTooltip `997:13`이다.\n",
+      "id": "b000013"
+    },
+    {
+      "kind": "blank",
+      "start_line": 29,
+      "end_line": 29,
+      "raw": "\n",
+      "id": "b000014"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 30,
+      "end_line": 35,
+      "raw": "버튼 상태와 아이콘, 체크·라디오·스위치 표시, 입력 필드, 세그먼트와 슬라이더,\n콤보 상자와 스테퍼를 기준의 색상·치수·구성에 맞추었다. 색상 선택기는 색상환,\n채널 및 견본을 표시한다. 목록·계층·메뉴·표의 표면과 항목, 카드의 미리보기와\n설명, 경고창·시트·팝오버·툴팁의 크기와 배치를 조정했다. 확인한 기본 치수는\n색상 선택 버튼 22×22, 스테퍼 18×18, 슬라이더 320×22, 독립 메뉴 항목 161×24,\n작은 파일 카드 140×160, 툴팁 240×66 CSS 픽셀이다.\n",
+      "id": "b000015"
+    },
+    {
+      "kind": "blank",
+      "start_line": 36,
+      "end_line": 36,
+      "raw": "\n",
+      "id": "b000016"
+    },
+    {
+      "kind": "heading",
+      "start_line": 37,
+      "end_line": 37,
+      "raw": "## 검증 범위와 한계\n",
+      "level": 2,
+      "title": "검증 범위와 한계",
+      "id": "b000017"
+    },
+    {
+      "kind": "blank",
+      "start_line": 38,
+      "end_line": 38,
+      "raw": "\n",
+      "id": "b000018"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 39,
+      "end_line": 44,
+      "raw": "이는 한 데스크톱 인앱 브라우저에서 표본과 일부 열림·선택 상호작용을 확인한\n기록이다. 59개 컴포넌트의 모든 속성 조합과 상태, 모바일 화면, 다른 브라우저,\n보조 기술 또는 픽셀 단위 일치까지 검증한 것은 아니다. Figma에서 직접 대응\n컴포넌트를 확인하지 못한 레거시 태그는 공통 LVUI 토큰과 기존 컴포넌트 구성을\n기준으로 표현했다. 글꼴 설치 여부와 브라우저의 블러 구현에 따라 렌더링이 다를\n수 있다. 추가 테스트 결과와 디자인 기준이 바뀌면 이 문서와 대응 JSON을 함께 갱신한다.\n",
+      "id": "b000019"
+    }
+  ],
+  "outline": [
+    {
+      "block_id": "b000001",
+      "parent_id": null,
+      "level": 1,
+      "title": "LVUI-Svelte 브라우저 시각 검증",
+      "anchor": "lvui-svelte-브라우저-시각-검증",
+      "start_line": 1
+    },
+    {
+      "block_id": "b000003",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "대상과 재현",
+      "anchor": "대상과-재현",
+      "start_line": 3
+    },
+    {
+      "block_id": "b000011",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "비교 기준과 수정",
+      "anchor": "비교-기준과-수정",
+      "start_line": 21
+    },
+    {
+      "block_id": "b000017",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "검증 범위와 한계",
+      "anchor": "검증-범위와-한계",
+      "start_line": 37
+    }
+  ],
+  "indexes": {
+    "directive_candidates": [
+      {
+        "block_id": "b000009",
+        "line": 18,
+        "text": "`box-sizing` 초기화를 적용하지 않는다. 이번 실행의 전후 스크린샷은 로컬",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      }
+    ],
+    "commands": [
+      {
+        "block_id": "b000007",
+        "language": "sh",
+        "code": "npm ci\nnode node_modules/vite/bin/vite.js --config resources/visual-audit/vite.config.js\n"
+      }
+    ],
+    "links": [
+      {
+        "block_id": "b000013",
+        "label": "LVUI Figma 파일",
+        "target": "https://www.figma.com/design/0GkItQYSNIR0lZ3iJhfJzc",
+        "kind": "external",
+        "line": 23
+      }
+    ],
+    "tables": []
+  },
+  "provenance": {
+    "generator": "codex-document-projection",
+    "version": "1.0.0",
+    "profile": "lossless-blocks-v1",
+    "derived": true
+  }
+}

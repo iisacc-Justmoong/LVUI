@@ -453,6 +453,10 @@ temporary resources, optional native validation and remaining legacy tests.
 Source and test results describe this implementation, not full HTML/CSS or
 Svelte compatibility.
 
+The separate [LVUI-Svelte](svelte/README.md) package provides LVUI-styled Svelte
+components with the legacy LVRS-Svelte tag names. It uses the design-token
+catalog at build time and does not depend on this native compiler or runtime.
+
 ## Python compiler API
 
 The installed `ii_lvui` Python package invokes the native LVUI compiler without

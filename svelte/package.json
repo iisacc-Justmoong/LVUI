@@ -1,0 +1,59 @@
+{
+  "name": "lvui-svelte",
+  "version": "0.1.0",
+  "private": true,
+  "description": "LVUI visual components for Svelte 5",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/iisacc-Justmoong/LVUI.git",
+    "directory": "svelte"
+  },
+  "homepage": "https://github.com/iisacc-Justmoong/LVUI#readme",
+  "bugs": "https://github.com/iisacc-Justmoong/LVUI/issues",
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "files": [
+    "build/package",
+    "NOTICE.md",
+    "AGENT.md",
+    "docs"
+  ],
+  "svelte": "./build/package/index.js",
+  "types": "./build/package/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./build/package/index.d.ts",
+      "svelte": "./build/package/index.js"
+    },
+    "./styles.css": "./build/package/styles.css",
+    "./theme.css": "./build/package/theme.css",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": [
+    "**/*.css",
+    "./build/package/index.js"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "peerDependencies": {
+    "svelte": "^5.0.0"
+  },
+  "scripts": {
+    "tokens": "node scripts/generate-theme.mjs",
+    "check:tokens": "node scripts/generate-theme.mjs --check",
+    "pretest": "npm run build",
+    "test": "node --test tests/*.test.mjs",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "build": "npm run check:tokens && svelte-package -i src -o build/package"
+  },
+  "devDependencies": {
+    "@sveltejs/package": "^2.5.7",
+    "@sveltejs/vite-plugin-svelte": "^5.1.1",
+    "happy-dom": "^21.0.4",
+    "svelte": "^5.53.0",
+    "svelte-check": "^4.4.3",
+    "typescript": "^5.9.3",
+    "vite": "^6.3.5"
+  }
+}

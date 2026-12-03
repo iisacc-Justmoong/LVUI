@@ -1,0 +1,55 @@
+{
+  "format": "iisacc.agent-document-index",
+  "schema_version": 1,
+  "project": {
+    "id": "urn:iisacc:project:SDK%2FLVUI%2Fsvelte",
+    "name": "LVUI-Svelte",
+    "root": "SDK/LVUI/svelte",
+    "kind": "sdk"
+  },
+  "documentation_root": "docs",
+  "agent_schema": "docs/agent-document.schema.json",
+  "documents": [
+    {
+      "document_id": "urn:iisacc:document:19e342b2261bf95486b0ceca7d845ae4d7e58e726e44647387118fec350e7881",
+      "source": "README.md",
+      "agent_json": "docs/Entrypoints/README.agent.json",
+      "source_sha256": "3805f604367b60fa78be7dc0bad908e398d099ce725123287cbc69c6d7aedaf5",
+      "role": "overview"
+    },
+    {
+      "document_id": "urn:iisacc:document:b90239efb9235205ca8b52bf2a4d6742069693d5fbd910e621617335d6c109ce",
+      "source": "AGENT.md",
+      "agent_json": "docs/Entrypoints/AGENT.agent.json",
+      "source_sha256": "ddaadb159999eef12e2e6ddafbec76824ba22875227cfe1b77e4b4601d5edf91",
+      "role": "instructions"
+    },
+    {
+      "document_id": "urn:iisacc:document:9fadda03609d28a1428914488b8b788b869c97d7149ccb2b7a94c3cefcdba56b",
+      "source": "docs/Contract.md",
+      "agent_json": "docs/Contract.agent.json",
+      "source_sha256": "eb6a678c77fecefb7a1ced14ebe1072160c07c742e25970c578259874e3d8fc9",
+      "role": "guide"
+    },
+    {
+      "document_id": "urn:iisacc:document:fd1380b64b4362d16cd7df30dfdd1c1ae89bfacb10043b16a7dab6f4dcfdb12e",
+      "source": "docs/VisualAudit.md",
+      "agent_json": "docs/VisualAudit.agent.json",
+      "source_sha256": "97586d8143df6850d909a2f2047fbb6d91572bcfb6d09fca7f88a93fd999571a",
+      "role": "guide"
+    }
+  ],
+  "layout": {
+    "human_entry": "README.md",
+    "agent_entry": "AGENT.md",
+    "human_format": "markdown",
+    "agent_format": "structured_json",
+    "source_authority": "markdown"
+  },
+  "provenance": {
+    "generator": "codex-document-projection",
+    "version": "1.0.0",
+    "profile": "lossless-blocks-v1",
+    "derived": true
+  }
+}

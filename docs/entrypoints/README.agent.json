@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "README.md",
-    "sha256": "14db757b65b924bd9332508c0b8003ef0ac5a52c65f85aca79d261dffc3db4a2",
-    "bytes": 36167,
-    "line_count": 539,
+    "sha256": "325ec19addf19ca27025cdac7003c4d9357bdce67c407b5cf14e9f2cb828efb5",
+    "bytes": 36402,
+    "line_count": 543,
     "encoding": "utf-8",
     "language": "en"
   },
@@ -175,95 +175,102 @@
       "id": "b000022",
       "kind": "blank",
       "start_line": 314,
-      "end_line": 315,
-      "raw": "\n\n"
+      "end_line": 314,
+      "raw": "\n"
     },
     {
       "id": "b000023",
+      "kind": "blank",
+      "start_line": 315,
+      "end_line": 315,
+      "raw": "\n"
+    },
+    {
+      "id": "b000024",
       "kind": "paragraph",
       "start_line": 316,
       "end_line": 319,
       "raw": "The former `FRAMEWORK LVRS` / `--framework LVRS` generator has been removed;\nexplicit legacy selection produces a diagnostic. The native path creates\nLVUI-owned components on an application-supplied iiGUI host. See the\n[independence status](docs/LVUIIndependence.md) for coverage and remaining work.\n"
     },
     {
-      "id": "b000024",
+      "id": "b000025",
       "kind": "blank",
       "start_line": 320,
       "end_line": 320,
       "raw": "\n"
     },
     {
-      "id": "b000025",
+      "id": "b000026",
       "kind": "paragraph",
       "start_line": 321,
       "end_line": 324,
       "raw": "[Embedded page construction](docs/EmbeddedPages.md) adds a generated `build`\nentry point for existing native builders. The independent LVUI `PageRouter` can\nmount application-owned page factories; no additional window or source interpreter\nis required.\n"
     },
     {
-      "id": "b000026",
+      "id": "b000027",
       "kind": "blank",
       "start_line": 325,
       "end_line": 325,
       "raw": "\n"
     },
     {
-      "id": "b000027",
+      "id": "b000028",
       "kind": "paragraph",
       "start_line": 326,
       "end_line": 331,
       "raw": "The independent `Modal { ... }` compiles its child View into a per-open native\nC++ content factory. It borrows the outer backend, isolates child IDs, and\nsupports initial open after mounting; see the [LVUI contract](docs/NativeModal.md).\nThe default `AlertButton` and `Alert` use LVUI's independent models and adapters.\nThe [LVUI Alert contract](docs/NativeAlert.md) defines the currently implemented\nbehavior and limits.\n"
     },
     {
-      "id": "b000028",
+      "id": "b000029",
       "kind": "blank",
       "start_line": 332,
       "end_line": 332,
       "raw": "\n"
     },
     {
-      "id": "b000029",
+      "id": "b000030",
       "kind": "paragraph",
       "start_line": 333,
       "end_line": 336,
       "raw": "The native AOT path now emits instantiable C++ widget classes, styled with LVRS\nappearance data. [Core owns the application runtime, entrypoint and final executable attachment](docs/NativeWidgetRuntime.md),\nwhile iiGUI adapts Core's event loop to its own C++ widgets and native OS surfaces. The Hello World uses\nthat path, including Core-owned workers and C++ backend teardown after owned work.\n"
     },
     {
-      "id": "b000030",
+      "id": "b000031",
       "kind": "blank",
       "start_line": 337,
       "end_line": 337,
       "raw": "\n"
     },
     {
-      "id": "b000031",
+      "id": "b000032",
       "kind": "paragraph",
       "start_line": 338,
       "end_line": 348,
       "raw": "LVUI is an independent, ahead-of-time (AOT) compiled declarative UI language.\nThe selected language compiles `.lvui` source into target-specific native\nwidget code before execution. Migrated components own their layout, behavior and\ndrawing in LVUI, while iiGUI supplies generic hosting and platform services;\nremaining legacy generation paths are still being replaced. Cocoa/AppKit and\nWin32 provide platform windows, input and presentation.\nThe build also compiles and links the selected Metal, DirectX/Direct3D or\nVulkan graphics acceleration path for the target. The resulting native UI and\ngraphics code are handed to iiGUI for hosting, event delivery, lifecycle and\npresentation within the iiSDK runtime. Native widget instances and GPU devices\nare created at runtime by that compiled code; LVUI source is not interpreted.\n"
     },
     {
-      "id": "b000032",
+      "id": "b000033",
       "kind": "blank",
       "start_line": 349,
       "end_line": 349,
       "raw": "\n"
     },
     {
-      "id": "b000033",
+      "id": "b000034",
       "kind": "paragraph",
       "start_line": 350,
       "end_line": 368,
       "raw": "The [AOT compilation and mounting design](docs/CompilationModel.md) specifies\nthis architecture. The [documentation index](docs/README.md) records the\nselected component syntax, C++ imports, declarations and state annotations.\n`View` is the common type for everything displayed visually. A view can accept\nother views as child arguments through `{}`, including nested compositions;\nsee [View and child arguments](docs/DeclarativeSyntax.md#view-type-and-child-arguments).\nValues are reactive and bound by default unless declared `@Static`; views\nfollow state changes without observation annotations. ViewModels follow this\n[general value model](docs/ReactiveState.md).\nComponent interfaces declare callback inputs; method references and explicit\ncalls follow the [callable semantics](docs/MethodReferences.md).\nThe package now implements a C++23 component-language front end alongside the\nearlier HTML-shaped parsing/rendering surface. It recognizes the native component\nregistry, three visual modifiers and core language words, and parses\nbrace-delimited child `View` arguments. It now implements [native AOT code generation](docs/NativeAOT.md)\nfor supported LVUI-owned components listed in the independence guide,\nmounted as iiGUI C++ widgets on a Cocoa surface. The native Hello World compiles generated C++23\nwithout a runtime LVUI parser. Remaining components, complete reactive input coverage,\nWindows/Linux widget input adapters and additional GPU code generation remain separate work.\n"
     },
     {
-      "id": "b000034",
+      "id": "b000035",
       "kind": "blank",
       "start_line": 369,
       "end_line": 369,
       "raw": "\n"
     },
     {
-      "id": "b000035",
+      "id": "b000036",
       "kind": "heading",
       "start_line": 370,
       "end_line": 370,
@@ -272,14 +279,14 @@
       "title": "Implemented component language"
     },
     {
-      "id": "b000036",
+      "id": "b000037",
       "kind": "blank",
       "start_line": 371,
       "end_line": 371,
       "raw": "\n"
     },
     {
-      "id": "b000037",
+      "id": "b000038",
       "kind": "fenced_code",
       "start_line": 372,
       "end_line": 377,
@@ -289,42 +296,42 @@
       "closed": true
     },
     {
-      "id": "b000038",
+      "id": "b000039",
       "kind": "blank",
       "start_line": 378,
       "end_line": 378,
       "raw": "\n"
     },
     {
-      "id": "b000039",
+      "id": "b000040",
       "kind": "paragraph",
       "start_line": 379,
       "end_line": 384,
       "raw": "`keywords()`, `find_keyword()` and `is_reserved_identifier()` expose the actual\nreserved-word table used by `tokenize()` and `parse_view()`. The native\n`lvui-check` tool validates component files at build time; it does not execute\nthe UI or imported backend objects. See the [implemented grammar and API](docs/ComponentLanguage.md)\nand [LVUI-owned reserved-word registry](docs/KeywordRegistry.md).\nBuild, parser and installed-consumer evidence is recorded in [verification](docs/Verification.md).\n"
     },
     {
-      "id": "b000040",
+      "id": "b000041",
       "kind": "blank",
       "start_line": 385,
       "end_line": 385,
       "raw": "\n"
     },
     {
-      "id": "b000041",
+      "id": "b000042",
       "kind": "paragraph",
       "start_line": 386,
       "end_line": 388,
       "raw": "The language owns its checked-in keyword registry. Legacy source observations are\nhistorical evidence and do not determine current vocabulary. Features still to be\nported to LVUI are tracked in the independence status.\n"
     },
     {
-      "id": "b000042",
+      "id": "b000043",
       "kind": "blank",
       "start_line": 389,
       "end_line": 389,
       "raw": "\n"
     },
     {
-      "id": "b000043",
+      "id": "b000044",
       "kind": "heading",
       "start_line": 390,
       "end_line": 390,
@@ -333,28 +340,28 @@
       "title": "Immediate View declarations"
     },
     {
-      "id": "b000044",
+      "id": "b000045",
       "kind": "blank",
       "start_line": 391,
       "end_line": 391,
       "raw": "\n"
     },
     {
-      "id": "b000045",
+      "id": "b000046",
       "kind": "paragraph",
       "start_line": 392,
       "end_line": 398,
       "raw": "LVUI declares native Views directly in the form `Name(constructor inputs) {\nbody arguments }`. The body may contain named inputs and nested Views, separated\nby commas or newlines. It is not an HTML or CSS document language.\nFor example, `HStack() { VStack() }` passes a `VStack` View to an `HStack`.\nEmpty constructor parentheses or an empty body may be omitted; a View with neither\ninputs nor a body can be written as just its name, such as `Label`. Each component\nvalidates the content types and number of child Views it supports.\n"
     },
     {
-      "id": "b000046",
+      "id": "b000047",
       "kind": "blank",
       "start_line": 399,
       "end_line": 399,
       "raw": "\n"
     },
     {
-      "id": "b000047",
+      "id": "b000048",
       "kind": "fenced_code",
       "start_line": 400,
       "end_line": 410,
@@ -364,70 +371,70 @@
       "closed": true
     },
     {
-      "id": "b000048",
+      "id": "b000049",
       "kind": "blank",
       "start_line": 411,
       "end_line": 411,
       "raw": "\n"
     },
     {
-      "id": "b000049",
+      "id": "b000050",
       "kind": "paragraph",
       "start_line": 412,
       "end_line": 417,
       "raw": "`ToolbarModel` provides the application values and operations. Value calls are\nevaluated when their bindings are read; an event call is performed when that\nevent occurs. `lvui-check` and native AOT compilation accept View declarations,\nnot HTML tags. [Immediate declarations](docs/ImmediateDeclaration.md) describe\nthe syntax and lifetime. The older C++ `Document` parser remains a separate\nlegacy API for existing consumers; it is not the LVUI source language.\n"
     },
     {
-      "id": "b000050",
+      "id": "b000051",
       "kind": "blank",
       "start_line": 418,
       "end_line": 418,
       "raw": "\n"
     },
     {
-      "id": "b000051",
+      "id": "b000052",
       "kind": "paragraph",
       "start_line": 419,
       "end_line": 424,
       "raw": "LVUI generates native C++ and iiGUI renders it. Application state is provided\nby imported C++ objects and iiSDKCore queries and bindings; no browser or\nlanguage interpreter is needed by the resulting application.\nObjects and methods are defined in C++ and imported. LVUI accepts variables,\nconstants, C++ method references, View declarations and inline event blocks;\nit does not declare object literals or named script bodies.\n"
     },
     {
-      "id": "b000052",
+      "id": "b000053",
       "kind": "blank",
       "start_line": 425,
       "end_line": 425,
       "raw": "\n"
     },
     {
-      "id": "b000053",
+      "id": "b000054",
       "kind": "paragraph",
       "start_line": 426,
       "end_line": 429,
       "raw": "Event handler bodies can contain statements directly, without a `<script>` tag.\nThey run only when the event is delivered and can update local View state and\ncall imported C++ methods. Native LVUI `if` and collection `for` statements\nare compiled ahead of time. See [tagless event scripts](docs/ImmediateDeclaration.md).\n"
     },
     {
-      "id": "b000054",
+      "id": "b000055",
       "kind": "blank",
       "start_line": 430,
       "end_line": 430,
       "raw": "\n"
     },
     {
-      "id": "b000055",
+      "id": "b000056",
       "kind": "paragraph",
       "start_line": 431,
       "end_line": 433,
       "raw": "Compose layout with `HStack` for horizontal placement, `VStack` for vertical\nplacement, and `ZStack` for overlapping children. The stacks can be nested and\nare lowered to iiGUI; an HTML `div` is not a built-in LVUI View.\n"
     },
     {
-      "id": "b000056",
+      "id": "b000057",
       "kind": "blank",
       "start_line": 434,
       "end_line": 434,
       "raw": "\n"
     },
     {
-      "id": "b000057",
+      "id": "b000058",
       "kind": "heading",
       "start_line": 435,
       "end_line": 435,
@@ -436,14 +443,14 @@
       "title": "Build"
     },
     {
-      "id": "b000058",
+      "id": "b000059",
       "kind": "blank",
       "start_line": 436,
       "end_line": 436,
       "raw": "\n"
     },
     {
-      "id": "b000059",
+      "id": "b000060",
       "kind": "fenced_code",
       "start_line": 437,
       "end_line": 446,
@@ -453,355 +460,369 @@
       "closed": true
     },
     {
-      "id": "b000060",
+      "id": "b000061",
       "kind": "blank",
       "start_line": 447,
       "end_line": 447,
       "raw": "\n"
     },
     {
-      "id": "b000061",
+      "id": "b000062",
       "kind": "paragraph",
       "start_line": 448,
       "end_line": 454,
       "raw": "CMake 3.31+, C++23 and iiSDKCore 0.18.1+ Contracts are required. Test/source-inventory\nchecks additionally use Python 3. The parser tests do not open windows or\nrequire GPU hardware. The install command above updates the user's SDK and is\na separate action from building. The [build layout](docs/BuildLayout.md) explains\ntemporary resources, optional native validation and remaining legacy tests.\nSource and test results describe this implementation, not full HTML/CSS or\nSvelte compatibility.\n"
     },
     {
-      "id": "b000062",
+      "id": "b000063",
       "kind": "blank",
       "start_line": 455,
       "end_line": 455,
       "raw": "\n"
     },
     {
-      "id": "b000063",
-      "kind": "heading",
+      "kind": "paragraph",
       "start_line": 456,
-      "end_line": 456,
+      "end_line": 458,
+      "raw": "The separate [LVUI-Svelte](svelte/README.md) package provides LVUI-styled Svelte\ncomponents with the legacy LVRS-Svelte tag names. It uses the design-token\ncatalog at build time and does not depend on this native compiler or runtime.\n",
+      "id": "b000064"
+    },
+    {
+      "id": "b000065",
+      "kind": "blank",
+      "start_line": 459,
+      "end_line": 459,
+      "raw": "\n"
+    },
+    {
+      "id": "b000066",
+      "kind": "heading",
+      "start_line": 460,
+      "end_line": 460,
       "raw": "## Python compiler API\n",
       "level": 2,
       "title": "Python compiler API"
     },
     {
-      "id": "b000064",
-      "kind": "blank",
-      "start_line": 457,
-      "end_line": 457,
-      "raw": "\n"
-    },
-    {
-      "id": "b000065",
-      "kind": "paragraph",
-      "start_line": 458,
-      "end_line": 460,
-      "raw": "The installed `ii_lvui` Python package invokes the native LVUI compiler without\nQt, a GUI host, or temporary source files. Add `<prefix>/share/LVUI/python` to\nPython's module path, then use `compile_native` or `compile_style_header`:\n"
-    },
-    {
-      "id": "b000066",
+      "id": "b000067",
       "kind": "blank",
       "start_line": 461,
       "end_line": 461,
       "raw": "\n"
     },
     {
-      "id": "b000067",
-      "kind": "fenced_code",
+      "id": "b000068",
+      "kind": "paragraph",
       "start_line": 462,
-      "end_line": 466,
+      "end_line": 464,
+      "raw": "The installed `ii_lvui` Python package invokes the native LVUI compiler without\nQt, a GUI host, or temporary source files. Add `<prefix>/share/LVUI/python` to\nPython's module path, then use `compile_native` or `compile_style_header`:\n"
+    },
+    {
+      "id": "b000069",
+      "kind": "blank",
+      "start_line": 465,
+      "end_line": 465,
+      "raw": "\n"
+    },
+    {
+      "id": "b000070",
+      "kind": "fenced_code",
+      "start_line": 466,
+      "end_line": 470,
       "raw": "```python\nimport ii_lvui\n\ncpp = ii_lvui.compile_native('Window { Label(text: \"Hello\") }', name='HelloView')\n```\n",
       "language": "python",
       "code": "import ii_lvui\n\ncpp = ii_lvui.compile_native('Window { Label(text: \"Hello\") }', name='HelloView')\n",
       "closed": true
     },
     {
-      "id": "b000068",
-      "kind": "blank",
-      "start_line": 467,
-      "end_line": 467,
-      "raw": "\n"
-    },
-    {
-      "id": "b000069",
-      "kind": "paragraph",
-      "start_line": 468,
-      "end_line": 470,
-      "raw": "Diagnostics carry source locations in `CompileError`. The API currently covers\ncompilation and style-header generation, not live native widget control. See\n[the Python API contract](docs/PythonAPI.md) for installation and limitations.\n"
-    },
-    {
-      "id": "b000070",
+      "id": "b000071",
       "kind": "blank",
       "start_line": 471,
       "end_line": 471,
       "raw": "\n"
     },
     {
-      "id": "b000071",
-      "kind": "heading",
+      "id": "b000072",
+      "kind": "paragraph",
       "start_line": 472,
-      "end_line": 472,
+      "end_line": 474,
+      "raw": "Diagnostics carry source locations in `CompileError`. The API currently covers\ncompilation and style-header generation, not live native widget control. See\n[the Python API contract](docs/PythonAPI.md) for installation and limitations.\n"
+    },
+    {
+      "id": "b000073",
+      "kind": "blank",
+      "start_line": 475,
+      "end_line": 475,
+      "raw": "\n"
+    },
+    {
+      "id": "b000074",
+      "kind": "heading",
+      "start_line": 476,
+      "end_line": 476,
       "raw": "## Source header layout\n",
       "level": 2,
       "title": "Source header layout"
     },
     {
-      "id": "b000072",
-      "kind": "blank",
-      "start_line": 473,
-      "end_line": 473,
-      "raw": "\n"
-    },
-    {
-      "id": "b000073",
-      "kind": "paragraph",
-      "start_line": 474,
-      "end_line": 478,
-      "raw": "Public headers and implementations live together in responsibility directories below `src/`.\nThere is no separate authored `include/` tree. Existing public `#include` names\nand exported CMake targets are unchanged; installation still places only public\nheaders in the package include directory. Generated export headers belong to\n`build/`, not to the authored source tree.\n"
-    },
-    {
-      "id": "b000074",
-      "kind": "blank",
-      "start_line": 479,
-      "end_line": 479,
-      "raw": "\n"
-    },
-    {
       "id": "b000075",
-      "kind": "paragraph",
-      "start_line": 480,
-      "end_line": 482,
-      "raw": "Validate this layout from the SDK workspace with\n`ctest --test-dir build -R '^LVUI.source_layout$' --output-on-failure`. Reconfigure, build, run CTest,\nand verify a staged installed consumer after changing source/header paths.\n"
+      "kind": "blank",
+      "start_line": 477,
+      "end_line": 477,
+      "raw": "\n"
     },
     {
       "id": "b000076",
+      "kind": "paragraph",
+      "start_line": 478,
+      "end_line": 482,
+      "raw": "Public headers and implementations live together in responsibility directories below `src/`.\nThere is no separate authored `include/` tree. Existing public `#include` names\nand exported CMake targets are unchanged; installation still places only public\nheaders in the package include directory. Generated export headers belong to\n`build/`, not to the authored source tree.\n"
+    },
+    {
+      "id": "b000077",
       "kind": "blank",
       "start_line": 483,
       "end_line": 483,
       "raw": "\n"
     },
     {
-      "id": "b000077",
+      "id": "b000078",
       "kind": "paragraph",
       "start_line": 484,
-      "end_line": 487,
-      "raw": "The standalone `TableCellItem`, `TableRow`, and `TableHeader` components use\nLVUI-owned models and native composition; their remaining limitations are described\nin their respective contracts. The default `Table` uses the independent model and\nhost described in [its contract](docs/NativeOwnedTable.md).\n"
-    },
-    {
-      "id": "b000078",
-      "kind": "blank",
-      "start_line": 488,
-      "end_line": 488,
-      "raw": "\n"
+      "end_line": 486,
+      "raw": "Validate this layout from the SDK workspace with\n`ctest --test-dir build -R '^LVUI.source_layout$' --output-on-failure`. Reconfigure, build, run CTest,\nand verify a staged installed consumer after changing source/header paths.\n"
     },
     {
       "id": "b000079",
-      "kind": "paragraph",
-      "start_line": 489,
-      "end_line": 490,
-      "raw": "Default toolbar keywords generate LVUI-owned native objects and scoped bindings;\nthe [toolbar AOT history](docs/Toolbars.md) describes the former legacy path.\n"
+      "kind": "blank",
+      "start_line": 487,
+      "end_line": 487,
+      "raw": "\n"
     },
     {
       "id": "b000080",
-      "kind": "blank",
-      "start_line": 491,
+      "kind": "paragraph",
+      "start_line": 488,
       "end_line": 491,
-      "raw": "\n"
+      "raw": "The standalone `TableCellItem`, `TableRow`, and `TableHeader` components use\nLVUI-owned models and native composition; their remaining limitations are described\nin their respective contracts. The default `Table` uses the independent model and\nhost described in [its contract](docs/NativeOwnedTable.md).\n"
     },
     {
       "id": "b000081",
-      "kind": "paragraph",
+      "kind": "blank",
       "start_line": 492,
-      "end_line": 497,
-      "raw": "See the [native Card contract](docs/NativeOwnedCard.md) and [image contract](docs/NativeImage.md)\nfor typed images, retained preview factories, and supported image loading.\nAn application can register shared [image services](docs/NativeImageLoading.md) once in its\nbackend construction policy for automatic delivery to each generated view activation.\nConditional branches can also own local imports, values, and reusable views with the same\nactivation and retirement boundaries as their selected content; see [conditional views](docs/ConditionalViews.md).\n"
+      "end_line": 492,
+      "raw": "\n"
     },
     {
       "id": "b000082",
-      "kind": "blank",
-      "start_line": 498,
-      "end_line": 498,
-      "raw": "\n"
+      "kind": "paragraph",
+      "start_line": 493,
+      "end_line": 494,
+      "raw": "Default toolbar keywords generate LVUI-owned native objects and scoped bindings;\nthe [toolbar AOT history](docs/Toolbars.md) describes the former legacy path.\n"
     },
     {
       "id": "b000083",
-      "kind": "paragraph",
-      "start_line": 499,
-      "end_line": 502,
-      "raw": "The default [native material AOT](docs/NativeMaterials.md) uses LVUI-owned material\nmodels, radial gradients, validated SVG outlines, reactive styles, and motion on\ngeneric iiGUI host services. Platform GPU parity remains incomplete; the former\nLVRS material generation path is no longer available.\n"
-    },
-    {
-      "id": "b000084",
       "kind": "blank",
-      "start_line": 503,
-      "end_line": 503,
+      "start_line": 495,
+      "end_line": 495,
       "raw": "\n"
     },
     {
-      "id": "b000085",
+      "id": "b000084",
       "kind": "paragraph",
-      "start_line": 504,
-      "end_line": 506,
-      "raw": "See [native CodeEditor AOT](docs/NativeCodeEditor.md) for a retained PlainText/NoWrap\neditor, scoped document models, typed edit callbacks and Core property bindings.\nRichText TextEditor remains a separate migration requirement.\n"
+      "start_line": 496,
+      "end_line": 501,
+      "raw": "See the [native Card contract](docs/NativeOwnedCard.md) and [image contract](docs/NativeImage.md)\nfor typed images, retained preview factories, and supported image loading.\nAn application can register shared [image services](docs/NativeImageLoading.md) once in its\nbackend construction policy for automatic delivery to each generated view activation.\nConditional branches can also own local imports, values, and reusable views with the same\nactivation and retirement boundaries as their selected content; see [conditional views](docs/ConditionalViews.md).\n"
+    },
+    {
+      "id": "b000085",
+      "kind": "blank",
+      "start_line": 502,
+      "end_line": 502,
+      "raw": "\n"
     },
     {
       "id": "b000086",
+      "kind": "paragraph",
+      "start_line": 503,
+      "end_line": 506,
+      "raw": "The default [native material AOT](docs/NativeMaterials.md) uses LVUI-owned material\nmodels, radial gradients, validated SVG outlines, reactive styles, and motion on\ngeneric iiGUI host services. Platform GPU parity remains incomplete; the former\nLVRS material generation path is no longer available.\n"
+    },
+    {
+      "id": "b000087",
       "kind": "blank",
       "start_line": 507,
       "end_line": 507,
       "raw": "\n"
     },
     {
-      "id": "b000087",
+      "id": "b000088",
       "kind": "paragraph",
       "start_line": 508,
-      "end_line": 511,
-      "raw": "See [native Tooltip AOT](docs/NativeTooltip.md) for forward target-ID attachment,\nretained custom content, checked millisecond inputs and same-instance bindings.\nHeadless tests cover the supported contracts; native application execution and\nplatform visual verification remain separate.\n"
-    },
-    {
-      "id": "b000088",
-      "kind": "blank",
-      "start_line": 512,
-      "end_line": 512,
-      "raw": "\n"
+      "end_line": 510,
+      "raw": "See [native CodeEditor AOT](docs/NativeCodeEditor.md) for a retained PlainText/NoWrap\neditor, scoped document models, typed edit callbacks and Core property bindings.\nRichText TextEditor remains a separate migration requirement.\n"
     },
     {
       "id": "b000089",
-      "kind": "paragraph",
-      "start_line": 513,
-      "end_line": 513,
-      "raw": "[Application style profiles](docs/StyleProfiles.md) share typed Color/Metric values between LVUI views and handwritten native C++ panels through a generated constexpr header. `STYLE_FILE` and `lvui_generate_styles` track the same build input; no runtime LVUI parser is required.\n"
+      "kind": "blank",
+      "start_line": 511,
+      "end_line": 511,
+      "raw": "\n"
     },
     {
       "id": "b000090",
-      "kind": "blank",
-      "start_line": 514,
-      "end_line": 514,
-      "raw": "\n"
+      "kind": "paragraph",
+      "start_line": 512,
+      "end_line": 515,
+      "raw": "See [native Tooltip AOT](docs/NativeTooltip.md) for forward target-ID attachment,\nretained custom content, checked millisecond inputs and same-instance bindings.\nHeadless tests cover the supported contracts; native application execution and\nplatform visual verification remain separate.\n"
     },
     {
       "id": "b000091",
-      "kind": "paragraph",
-      "start_line": 515,
-      "end_line": 518,
-      "raw": "[NativeView](docs/NativeViews.md) embeds typed C++ visual providers in AOT layouts.\nThe [Dreamscapes readiness contract](docs/NativeReadiness.md) separates proven\nnative authoring capabilities, final execution, installed-package verification,\nand the later product migration.\n"
+      "kind": "blank",
+      "start_line": 516,
+      "end_line": 516,
+      "raw": "\n"
     },
     {
       "id": "b000092",
-      "kind": "blank",
-      "start_line": 519,
-      "end_line": 519,
-      "raw": "\n"
+      "kind": "paragraph",
+      "start_line": 517,
+      "end_line": 517,
+      "raw": "[Application style profiles](docs/StyleProfiles.md) share typed Color/Metric values between LVUI views and handwritten native C++ panels through a generated constexpr header. `STYLE_FILE` and `lvui_generate_styles` track the same build input; no runtime LVUI parser is required.\n"
     },
     {
       "id": "b000093",
-      "kind": "paragraph",
-      "start_line": 520,
-      "end_line": 520,
-      "raw": "The independent [list item](docs/NativeOwnedListItem.md) shares its row layout and drawing with the owned list view and provides toggle, checkbox, action, stepper, selector, and inline-edit compositions; other compound variants are still being implemented.\n"
-    },
-    {
-      "id": "b000094",
       "kind": "blank",
-      "start_line": 521,
-      "end_line": 521,
+      "start_line": 518,
+      "end_line": 518,
       "raw": "\n"
     },
     {
-      "id": "b000095",
+      "id": "b000094",
       "kind": "paragraph",
-      "start_line": 522,
+      "start_line": 519,
       "end_line": 522,
-      "raw": "The independent [card model and native host](docs/NativeOwnedCard.md) expose replaceable image inputs and actions through C++ and declarative views; custom components and detailed visual parity remain in progress.\n"
+      "raw": "[NativeView](docs/NativeViews.md) embeds typed C++ visual providers in AOT layouts.\nThe [Dreamscapes readiness contract](docs/NativeReadiness.md) separates proven\nnative authoring capabilities, final execution, installed-package verification,\nand the later product migration.\n"
     },
     {
-      "id": "b000096",
+      "id": "b000095",
       "kind": "blank",
       "start_line": 523,
       "end_line": 523,
       "raw": "\n"
     },
     {
-      "id": "b000097",
+      "id": "b000096",
       "kind": "paragraph",
       "start_line": 524,
       "end_line": 524,
-      "raw": "An independent [table header](docs/NativeOwnedTableHeader.md) reuses the LVUI table viewport model through C++ and declarative views.\n"
+      "raw": "The independent [list item](docs/NativeOwnedListItem.md) shares its row layout and drawing with the owned list view and provides toggle, checkbox, action, stepper, selector, and inline-edit compositions; other compound variants are still being implemented.\n"
     },
     {
-      "id": "b000098",
+      "id": "b000097",
       "kind": "blank",
       "start_line": 525,
       "end_line": 525,
       "raw": "\n"
     },
     {
-      "id": "b000099",
+      "id": "b000098",
       "kind": "paragraph",
       "start_line": 526,
       "end_line": 526,
-      "raw": "The independent [table cell](docs/NativeOwnedTableCellItem.md) provides replaceable validation and conflict-aware editing through C++ and declarative views.\n"
+      "raw": "The independent [card model and native host](docs/NativeOwnedCard.md) expose replaceable image inputs and actions through C++ and declarative views; custom components and detailed visual parity remain in progress.\n"
     },
     {
-      "id": "b000100",
+      "id": "b000099",
       "kind": "blank",
       "start_line": 527,
       "end_line": 527,
       "raw": "\n"
     },
     {
-      "id": "b000101",
+      "id": "b000100",
       "kind": "paragraph",
       "start_line": 528,
       "end_line": 528,
-      "raw": "An independent [table row](docs/NativeOwnedTableRow.md) composes retained keyed cells through C++ and declarative views.\n"
+      "raw": "An independent [table header](docs/NativeOwnedTableHeader.md) reuses the LVUI table viewport model through C++ and declarative views.\n"
     },
     {
-      "id": "b000102",
+      "id": "b000101",
       "kind": "blank",
       "start_line": 529,
       "end_line": 529,
       "raw": "\n"
     },
     {
-      "id": "b000103",
+      "id": "b000102",
       "kind": "paragraph",
       "start_line": 530,
       "end_line": 530,
-      "raw": "Sources and adjacent headers are grouped by responsibility under `src/`, while installed `<LVUI/...>` include paths remain stable. See [source layout](docs/SourceLayout.md).\n"
+      "raw": "The independent [table cell](docs/NativeOwnedTableCellItem.md) provides replaceable validation and conflict-aware editing through C++ and declarative views.\n"
     },
     {
-      "id": "b000104",
+      "id": "b000103",
       "kind": "blank",
       "start_line": 531,
       "end_line": 531,
       "raw": "\n"
     },
     {
-      "id": "b000105",
-      "kind": "html",
+      "id": "b000104",
+      "kind": "paragraph",
       "start_line": 532,
       "end_line": 532,
-      "raw": "<!-- workspace-docs:readme:start -->\n"
+      "raw": "An independent [table row](docs/NativeOwnedTableRow.md) composes retained keyed cells through C++ and declarative views.\n"
+    },
+    {
+      "id": "b000105",
+      "kind": "blank",
+      "start_line": 533,
+      "end_line": 533,
+      "raw": "\n"
     },
     {
       "id": "b000106",
+      "kind": "paragraph",
+      "start_line": 534,
+      "end_line": 534,
+      "raw": "Sources and adjacent headers are grouped by responsibility under `src/`, while installed `<LVUI/...>` include paths remain stable. See [source layout](docs/SourceLayout.md).\n"
+    },
+    {
+      "id": "b000107",
+      "kind": "blank",
+      "start_line": 535,
+      "end_line": 535,
+      "raw": "\n"
+    },
+    {
+      "id": "b000108",
+      "kind": "html",
+      "start_line": 536,
+      "end_line": 536,
+      "raw": "<!-- workspace-docs:readme:start -->\n"
+    },
+    {
+      "id": "b000109",
       "kind": "heading",
-      "start_line": 533,
-      "end_line": 533,
+      "start_line": 537,
+      "end_line": 537,
       "raw": "## Documentation entry points\n",
       "level": 2,
       "title": "Documentation entry points"
     },
     {
-      "id": "b000107",
+      "id": "b000110",
       "kind": "blank",
-      "start_line": 534,
-      "end_line": 534,
+      "start_line": 538,
+      "end_line": 538,
       "raw": "\n"
     },
     {
-      "id": "b000108",
+      "id": "b000111",
       "kind": "list",
-      "start_line": 535,
-      "end_line": 538,
+      "start_line": 539,
+      "end_line": 542,
       "raw": "- Human overview: this English `README.md`.\n- Agent instructions: [AGENT.md](AGENT.md).\n- Human documentation: [documentation index](docs/README.md).\n- Structured agent documentation: [agent index](docs/agent-index.json).\n",
       "items": [
         {
@@ -827,10 +848,10 @@
       ]
     },
     {
-      "id": "b000109",
+      "id": "b000112",
       "kind": "html",
-      "start_line": 539,
-      "end_line": 539,
+      "start_line": 543,
+      "end_line": 543,
       "raw": "<!-- workspace-docs:readme:end -->\n"
     }
   ],
@@ -844,7 +865,7 @@
       "start_line": 1
     },
     {
-      "block_id": "b000035",
+      "block_id": "b000036",
       "parent_id": "b000001",
       "level": 2,
       "title": "Implemented component language",
@@ -852,7 +873,7 @@
       "start_line": 370
     },
     {
-      "block_id": "b000043",
+      "block_id": "b000044",
       "parent_id": "b000001",
       "level": 2,
       "title": "Immediate View declarations",
@@ -860,7 +881,7 @@
       "start_line": 390
     },
     {
-      "block_id": "b000057",
+      "block_id": "b000058",
       "parent_id": "b000001",
       "level": 2,
       "title": "Build",
@@ -868,28 +889,28 @@
       "start_line": 435
     },
     {
-      "block_id": "b000063",
+      "block_id": "b000066",
       "parent_id": "b000001",
       "level": 2,
       "title": "Python compiler API",
       "anchor": "python-compiler-api",
-      "start_line": 456
+      "start_line": 460
     },
     {
-      "block_id": "b000071",
+      "block_id": "b000074",
       "parent_id": "b000001",
       "level": 2,
       "title": "Source header layout",
       "anchor": "source-header-layout",
-      "start_line": 472
+      "start_line": 476
     },
     {
-      "block_id": "b000106",
+      "block_id": "b000109",
       "parent_id": "b000001",
       "level": 2,
       "title": "Documentation entry points",
       "anchor": "documentation-entry-points",
-      "start_line": 533
+      "start_line": 537
     }
   ],
   "indexes": {
@@ -902,9 +923,72 @@
         "context": "paragraph"
       },
       {
+        "block_id": "b000007",
+        "line": 25,
+        "text": "[view-only architecture](docs/ViewOnlyArchitecture.md) and its C++-backed counter.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000007",
+        "line": 66,
+        "text": "the application host supplies only a non-interactive drawing surface.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000007",
+        "line": 125,
+        "text": "previous implementation and do not establish LVUI independence.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
         "block_id": "b000009",
         "line": 154,
         "text": "`unsupported`; the events do not grant background execution time.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000015",
+        "line": 183,
+        "text": "read-only observation corpus, not an application conversion. The current",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000015",
+        "line": 185,
+        "text": "annotations and compiler-only constant folding. [Native bindings](docs/NativeBindings.md)",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000015",
+        "line": 205,
+        "text": "shared move-only handlers and borrowed functors through the same typed function",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000015",
+        "line": 221,
+        "text": "refresh their dependencies, and retire move-only handlers with their activation.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000015",
+        "line": 225,
+        "text": "move-only handler across consumers and retire active versions safely.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000015",
+        "line": 241,
+        "text": "and editing state, and commit settings only after candidate construction succeeds.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
@@ -916,36 +1000,50 @@
         "context": "paragraph"
       },
       {
-        "block_id": "b000025",
+        "block_id": "b000026",
         "line": 324,
         "text": "is required.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000041",
+        "block_id": "b000042",
         "line": 387,
         "text": "historical evidence and do not determine current vocabulary. Features still to be",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000061",
+        "block_id": "b000054",
+        "line": 427,
+        "text": "They run only when the event is delivered and can update local View state and",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000062",
         "line": 448,
         "text": "CMake 3.31+, C++23 and iiSDKCore 0.18.1+ Contracts are required. Test/source-inventory",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000061",
+        "block_id": "b000062",
         "line": 449,
         "text": "checks additionally use Python 3. The parser tests do not open windows or",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000089",
-        "line": 513,
+        "block_id": "b000076",
+        "line": 480,
+        "text": "and exported CMake targets are unchanged; installation still places only public",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000092",
+        "line": 517,
         "text": "[Application style profiles](docs/StyleProfiles.md) share typed Color/Metric values between LVUI views and handwritten native C++ panels through a generated constexpr header. `STYLE_FILE` and `lvui_generate_styles` track the same build input; no runtime LVUI parser is required.",
         "basis": "lexical_match",
         "context": "paragraph"
@@ -953,7 +1051,7 @@
     ],
     "commands": [
       {
-        "block_id": "b000059",
+        "block_id": "b000060",
         "language": "sh",
         "code": "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug \\\n  -DiiSDKCore_DIR=/path/to/iiSDKCore/lib/cmake/iiSDKCore \\\n  -DCMAKE_INSTALL_PREFIX=\"$HOME/.local/SDK/LVUI\"\ncmake --build build --parallel 4\nctest --test-dir build --output-on-failure\n./build/lvui-check docs/Examples/ReservedComponents.lvui\n./build/lvui-compile --name HelloWorld /path/to/HelloWorld.lvui\ncmake --install build\n"
       }
@@ -1660,283 +1758,290 @@
         "line": 307
       },
       {
-        "block_id": "b000023",
+        "block_id": "b000024",
         "label": "independence status",
         "target": "docs/LVUIIndependence.md",
         "kind": "relative",
         "line": 319
       },
       {
-        "block_id": "b000025",
+        "block_id": "b000026",
         "label": "Embedded page construction",
         "target": "docs/EmbeddedPages.md",
         "kind": "relative",
         "line": 321
       },
       {
-        "block_id": "b000027",
+        "block_id": "b000028",
         "label": "LVUI contract",
         "target": "docs/NativeModal.md",
         "kind": "relative",
         "line": 328
       },
       {
-        "block_id": "b000027",
+        "block_id": "b000028",
         "label": "LVUI Alert contract",
         "target": "docs/NativeAlert.md",
         "kind": "relative",
         "line": 330
       },
       {
-        "block_id": "b000029",
+        "block_id": "b000030",
         "label": "Core owns the application runtime, entrypoint and final executable attachment",
         "target": "docs/NativeWidgetRuntime.md",
         "kind": "relative",
         "line": 334
       },
       {
-        "block_id": "b000033",
+        "block_id": "b000034",
         "label": "AOT compilation and mounting design",
         "target": "docs/CompilationModel.md",
         "kind": "relative",
         "line": 350
       },
       {
-        "block_id": "b000033",
+        "block_id": "b000034",
         "label": "documentation index",
         "target": "docs/README.md",
         "kind": "relative",
         "line": 351
       },
       {
-        "block_id": "b000033",
+        "block_id": "b000034",
         "label": "View and child arguments",
         "target": "docs/DeclarativeSyntax.md#view-type-and-child-arguments",
         "kind": "relative",
         "line": 355
       },
       {
-        "block_id": "b000033",
+        "block_id": "b000034",
         "label": "general value model",
         "target": "docs/ReactiveState.md",
         "kind": "relative",
         "line": 358
       },
       {
-        "block_id": "b000033",
+        "block_id": "b000034",
         "label": "callable semantics",
         "target": "docs/MethodReferences.md",
         "kind": "relative",
         "line": 360
       },
       {
-        "block_id": "b000033",
+        "block_id": "b000034",
         "label": "native AOT code generation",
         "target": "docs/NativeAOT.md",
         "kind": "relative",
         "line": 364
       },
       {
-        "block_id": "b000039",
+        "block_id": "b000040",
         "label": "implemented grammar and API",
         "target": "docs/ComponentLanguage.md",
         "kind": "relative",
         "line": 382
       },
       {
-        "block_id": "b000039",
+        "block_id": "b000040",
         "label": "LVUI-owned reserved-word registry",
         "target": "docs/KeywordRegistry.md",
         "kind": "relative",
         "line": 383
       },
       {
-        "block_id": "b000039",
+        "block_id": "b000040",
         "label": "verification",
         "target": "docs/Verification.md",
         "kind": "relative",
         "line": 384
       },
       {
-        "block_id": "b000049",
+        "block_id": "b000050",
         "label": "Immediate declarations",
         "target": "docs/ImmediateDeclaration.md",
         "kind": "relative",
         "line": 415
       },
       {
-        "block_id": "b000053",
+        "block_id": "b000054",
         "label": "tagless event scripts",
         "target": "docs/ImmediateDeclaration.md",
         "kind": "relative",
         "line": 429
       },
       {
-        "block_id": "b000061",
+        "block_id": "b000062",
         "label": "build layout",
         "target": "docs/BuildLayout.md",
         "kind": "relative",
         "line": 451
       },
       {
-        "block_id": "b000069",
+        "block_id": "b000064",
+        "label": "LVUI-Svelte",
+        "target": "svelte/README.md",
+        "kind": "relative",
+        "line": 456
+      },
+      {
+        "block_id": "b000072",
         "label": "the Python API contract",
         "target": "docs/PythonAPI.md",
         "kind": "relative",
-        "line": 470
+        "line": 474
       },
       {
-        "block_id": "b000077",
+        "block_id": "b000080",
         "label": "its contract",
         "target": "docs/NativeOwnedTable.md",
         "kind": "relative",
-        "line": 487
+        "line": 491
       },
       {
-        "block_id": "b000079",
+        "block_id": "b000082",
         "label": "toolbar AOT history",
         "target": "docs/Toolbars.md",
-        "kind": "relative",
-        "line": 490
-      },
-      {
-        "block_id": "b000081",
-        "label": "native Card contract",
-        "target": "docs/NativeOwnedCard.md",
-        "kind": "relative",
-        "line": 492
-      },
-      {
-        "block_id": "b000081",
-        "label": "image contract",
-        "target": "docs/NativeImage.md",
-        "kind": "relative",
-        "line": 492
-      },
-      {
-        "block_id": "b000081",
-        "label": "image services",
-        "target": "docs/NativeImageLoading.md",
         "kind": "relative",
         "line": 494
       },
       {
-        "block_id": "b000081",
+        "block_id": "b000084",
+        "label": "native Card contract",
+        "target": "docs/NativeOwnedCard.md",
+        "kind": "relative",
+        "line": 496
+      },
+      {
+        "block_id": "b000084",
+        "label": "image contract",
+        "target": "docs/NativeImage.md",
+        "kind": "relative",
+        "line": 496
+      },
+      {
+        "block_id": "b000084",
+        "label": "image services",
+        "target": "docs/NativeImageLoading.md",
+        "kind": "relative",
+        "line": 498
+      },
+      {
+        "block_id": "b000084",
         "label": "conditional views",
         "target": "docs/ConditionalViews.md",
         "kind": "relative",
-        "line": 497
+        "line": 501
       },
       {
-        "block_id": "b000083",
+        "block_id": "b000086",
         "label": "native material AOT",
         "target": "docs/NativeMaterials.md",
         "kind": "relative",
-        "line": 499
+        "line": 503
       },
       {
-        "block_id": "b000085",
+        "block_id": "b000088",
         "label": "native CodeEditor AOT",
         "target": "docs/NativeCodeEditor.md",
-        "kind": "relative",
-        "line": 504
-      },
-      {
-        "block_id": "b000087",
-        "label": "native Tooltip AOT",
-        "target": "docs/NativeTooltip.md",
         "kind": "relative",
         "line": 508
       },
       {
-        "block_id": "b000089",
+        "block_id": "b000090",
+        "label": "native Tooltip AOT",
+        "target": "docs/NativeTooltip.md",
+        "kind": "relative",
+        "line": 512
+      },
+      {
+        "block_id": "b000092",
         "label": "Application style profiles",
         "target": "docs/StyleProfiles.md",
         "kind": "relative",
-        "line": 513
+        "line": 517
       },
       {
-        "block_id": "b000091",
+        "block_id": "b000094",
         "label": "NativeView",
         "target": "docs/NativeViews.md",
         "kind": "relative",
-        "line": 515
+        "line": 519
       },
       {
-        "block_id": "b000091",
+        "block_id": "b000094",
         "label": "Dreamscapes readiness contract",
         "target": "docs/NativeReadiness.md",
-        "kind": "relative",
-        "line": 516
-      },
-      {
-        "block_id": "b000093",
-        "label": "list item",
-        "target": "docs/NativeOwnedListItem.md",
         "kind": "relative",
         "line": 520
       },
       {
-        "block_id": "b000095",
-        "label": "card model and native host",
-        "target": "docs/NativeOwnedCard.md",
-        "kind": "relative",
-        "line": 522
-      },
-      {
-        "block_id": "b000097",
-        "label": "table header",
-        "target": "docs/NativeOwnedTableHeader.md",
+        "block_id": "b000096",
+        "label": "list item",
+        "target": "docs/NativeOwnedListItem.md",
         "kind": "relative",
         "line": 524
       },
       {
-        "block_id": "b000099",
-        "label": "table cell",
-        "target": "docs/NativeOwnedTableCellItem.md",
+        "block_id": "b000098",
+        "label": "card model and native host",
+        "target": "docs/NativeOwnedCard.md",
         "kind": "relative",
         "line": 526
       },
       {
-        "block_id": "b000101",
-        "label": "table row",
-        "target": "docs/NativeOwnedTableRow.md",
+        "block_id": "b000100",
+        "label": "table header",
+        "target": "docs/NativeOwnedTableHeader.md",
         "kind": "relative",
         "line": 528
       },
       {
-        "block_id": "b000103",
-        "label": "source layout",
-        "target": "docs/SourceLayout.md",
+        "block_id": "b000102",
+        "label": "table cell",
+        "target": "docs/NativeOwnedTableCellItem.md",
         "kind": "relative",
         "line": 530
       },
       {
-        "block_id": "b000108",
+        "block_id": "b000104",
+        "label": "table row",
+        "target": "docs/NativeOwnedTableRow.md",
+        "kind": "relative",
+        "line": 532
+      },
+      {
+        "block_id": "b000106",
+        "label": "source layout",
+        "target": "docs/SourceLayout.md",
+        "kind": "relative",
+        "line": 534
+      },
+      {
+        "block_id": "b000111",
         "label": "AGENT.md",
         "target": "AGENT.md",
         "kind": "relative",
-        "line": 536
+        "line": 540
       },
       {
-        "block_id": "b000108",
+        "block_id": "b000111",
         "label": "documentation index",
         "target": "docs/README.md",
         "kind": "relative",
-        "line": 537
+        "line": 541
       },
       {
-        "block_id": "b000108",
+        "block_id": "b000111",
         "label": "agent index",
         "target": "docs/agent-index.json",
         "kind": "relative",
-        "line": 538
+        "line": 542
       }
     ],
     "tables": []
   },
   "provenance": {
-    "generator": "workspace-docs",
+    "generator": "codex-document-projection",
     "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true
