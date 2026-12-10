@@ -424,6 +424,7 @@ install(FILES
     src/Collections/HierarchyViewport.h
     src/Collections/ListToolbar.h
     src/Collections/Table.h
+    src/Collections/EditCommand.h
     src/Collections/TableRowView.h
     src/Collections/NativeTableRow.h
     src/Collections/TableCellItem.h
@@ -2473,6 +2474,12 @@ if(BUILD_TESTING AND LVUI_BUILD_COMPILER_TOOLS)
                 tests/fixtures "${LVUI_IIGUI_SOURCE_DIR}/src" "${LVUI_IIGUI_TEST_HEADERS}" "${LVUI_IIGUI_HEADER_DIR}")
             target_link_libraries(LVUINativeTableViewsGeneratedTests PRIVATE LVUI::Native iiGUI::iiGUI iiSDKCore::Runtime)
             add_test(NAME LVUI.OwnedTable.ViewsGenerated COMMAND LVUINativeTableViewsGeneratedTests)
+            add_executable(LVUINativeTableRowsTests tests/native_owned_table_rows.cpp)
+            target_include_directories(LVUINativeTableRowsTests BEFORE PRIVATE "${CMAKE_CURRENT_BINARY_DIR}"
+                tests tests/fixtures "${LVUI_IIGUI_SOURCE_DIR}/src" "${LVUI_IIGUI_TEST_HEADERS}" "${LVUI_IIGUI_HEADER_DIR}")
+            target_link_libraries(LVUINativeTableRowsTests PRIVATE LVUI::Native iiGUI::iiGUI iiSDKCore::Runtime)
+            add_test(NAME LVUI.OwnedTable.RowsAndEditCommands COMMAND LVUINativeTableRowsTests)
+            set_tests_properties(LVUI.OwnedTable.RowsAndEditCommands PROPERTIES TIMEOUT 30)
         endif()
         lvui_generate(NAME NativeReactive SOURCE tests/fixtures/NativeReactive.lvui
             INCLUDES NativeFixture.h OUTPUT_VARIABLE _native_generated)

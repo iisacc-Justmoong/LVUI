@@ -39,6 +39,35 @@ int main() {
     require(take(view.set_mode(TableSelectionMode::range)) && take(view.select({"first", "value"})) &&
             take(view.select({"second", "name"}, true)), "Table selection did not recover");
 
+    {   // Row-set selection: replace, additive toggle, extended union, select all and source refresh.
+        std::vector<TableRow> many;
+        for (const auto* key : {"a", "b", "c", "d", "e"}) many.push_back({.key=key, .cells={{.text=key}, {.text="k"}, {.text="v"}}});
+        many[3].enabled = false;
+        auto source = std::make_shared<TableMemory>(columns, many); TableController rows_view(source, TableSelectionMode::rows);
+        require(take(rows_view.mode()) == TableSelectionMode::rows, "Rows mode was not retained");
+        require(take(rows_view.select({"b", "name"})) && take(rows_view.selected_rows()) == std::vector<std::string>{"b"}, "Plain row selection failed");
+        require(take(rows_view.select({"e", "name"}, false, true)) && take(rows_view.selected_rows()) == std::vector<std::string>{"b", "e"},
+                "Additive row selection did not keep the earlier row");
+        require(take(rows_view.toggle({"b", "kind"})) && take(rows_view.selected_rows()) == std::vector<std::string>{"e"}, "Toggle did not remove a row");
+        require(take(rows_view.select({"a", "name"}, true, true)) && take(rows_view.selected_rows()) == std::vector<std::string>{"a", "b", "e"},
+                "Extended additive selection did not add the anchor range to the set");
+        require(take(rows_view.select({"c", "name"}, true)) && take(rows_view.selected_rows()) == std::vector<std::string>{"b", "c"},
+                "Extended selection without the additive modifier did not replace the set");
+        require(take(rows_view.select_all()) && take(rows_view.selected_rows()) == std::vector<std::string>{"a", "b", "c", "e"} &&
+                !take(rows_view.select_all()), "Select all did not choose every enabled row once");
+        auto next = take(source->snapshot()); auto reordered = next->rows; std::swap(reordered[0], reordered[4]); reordered.erase(reordered.begin() + 1);
+        require(take(source->replace(columns, reordered, next->revision)) == 1, "Row source replacement failed");
+        require(take(rows_view.selected_rows()) == std::vector<std::string>{"e", "c", "a"}, "Refresh did not drop removed rows or follow the new order");
+        require(take(rows_view.clear_selection()) && take(rows_view.selected_rows()).empty() && !take(rows_view.selection()), "Clearing rows failed");
+        TableController range_view(source);
+        require(take(range_view.select_all()) && take(range_view.selected_rows()).size() == 4, "Range select all did not cover the table");
+        require(!range_view.set_mode(static_cast<TableSelectionMode>(9)), "An unknown selection mode was accepted");
+        require(take(range_view.set_mode(TableSelectionMode::rows)) && take(range_view.selected_rows()).size() == 3,
+                "Switching to rows mode did not keep the current range");
+        TableController single(source, TableSelectionMode::single);
+        require(!take(single.select_all()), "Single selection selected all rows");
+    }
+
     TableEdit edit{.revision=0, .cells={{"first", "name", "Edited"}, {"second", "value", "42"}}};
     require(take(memory->edit(edit)) == 1, "Atomic table edit failed");
     auto edited = take(memory->snapshot());

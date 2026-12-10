@@ -215,3 +215,12 @@ text.sorted_descending = "내림차순";
 표 머리글의 아이콘 준비·캐시와 셀별 클리핑·텍스트 및 아이콘 그리기는 iiGUI가
 담당한다. LVUI는 표 디자인 값과 디코더 정책만 제공한다. 공급자 리비전이 같으면
 바인딩 갱신 후에도 이미지를 재사용하며, 공급자가 변경 중이면 기존 화면을 보존한다.
+
+행 모드와 편집 명령(2026-12-09 추가): 컨트롤러가 `TableSelectionMode::rows`이면 iiGUI 표는
+주 수정키(macOS Cmd, 그 밖 Ctrl)+클릭을 행 토글로, Shift+클릭을 기준 행부터의 확장으로 해석하고
+Cmd/Ctrl+A로 `select_all()`을 호출한다. `onEditCommand`(C++ `NativeTableCallbacks::edit_command`,
+`lvui::EditCommand` = copy·cut·paste·delete_selection, `LVUI/EditCommand.h`)를 지정하면 표에 초점이 있을
+때의 복사·잘라내기·붙여넣기·삭제 키를 표 자체 클립보드 처리보다 먼저 앱에 넘긴다. 삭제는 macOS
+Cmd+Backspace/Delete, 그 밖은 수정키 없는 Delete이다. 텍스트 입력·네이티브 컨트롤·네이티브 탐색이
+활성인 동안에는 넘기지 않으므로 입력 필드의 Cmd/Ctrl+C·V는 가로채지 않는다. 지정하지 않으면 기존
+동작 그대로이다. `tests/native_owned_table_rows.cpp`(`LVUI.OwnedTable.RowsAndEditCommands`)가 검사한다.

@@ -1,4 +1,5 @@
 #pragma once
+#include <LVUI/EditCommand.h>
 #include <LVUI/NativeInputField.h>
 #include <LVUI/NativeInputEvents.h>
 #include <LVUI/NativeMenu.h>
@@ -55,6 +56,9 @@ struct NativeTableCallbacks final {
     std::function<void(std::size_t, double)> column_resized;
     std::function<void(std::size_t, double)> row_resized;
     std::function<void(const TableMergeEdit&)> merge_changed;
+    // Set to receive focus-scoped copy/cut/paste/delete instead of the table's
+    // own clipboard keys. Unset keeps the previous key behavior.
+    std::function<void(EditCommand)> edit_command;
 };
 struct NativeTableClipboard final {
     std::function<ii::core::Result<std::string>()> read;
@@ -86,6 +90,7 @@ struct TableHostPolicy final {
     using TableViewSnapshot=::lvui::native::TableViewSnapshot;
     using TableSortOrder=::lvui::TableSortOrder;
     using TableSelectionMode=::lvui::TableSelectionMode;
+    using EditCommand=::lvui::EditCommand;
     using TableDirection=::lvui::TableDirection;
     using TableEditing=::lvui::TableEditing;
     using TableEdit=::lvui::TableEdit;

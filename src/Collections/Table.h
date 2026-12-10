@@ -224,7 +224,9 @@ private:
     std::shared_ptr<const TableSnapshot> snapshot_;
 };
 
-enum class TableSelectionMode { none, single, range };
+// rows selects an ordered set of row keys: plain selection replaces it,
+// additive selection toggles one row and extended selection adds a row range.
+enum class TableSelectionMode { none, single, range, rows };
 enum class TableDirection { up, down, left, right, home, end };
 struct TablePosition final {
     std::string row, column;
@@ -243,17 +245,74 @@ class TableController final {
 public:
     explicit TableController(std::shared_ptr<const TableSource> source, TableSelectionMode mode = TableSelectionMode::range)
         : source_(std::move(source)), mode_(mode) {
-        if (!source_ || unsigned(mode) > unsigned(TableSelectionMode::range)) throw std::invalid_argument("Invalid table controller");
+        if (!source_ || unsigned(mode) > unsigned(TableSelectionMode::rows)) throw std::invalid_argument("Invalid table controller");
     }
     [[nodiscard]] TableResult<bool> select(TablePosition position, bool extend = false) {
+        return select(std::move(position), extend, false);
+    }
+    // additive is meaningful only in rows mode, where it toggles the row (or
+    // adds the extended range to the existing rows instead of replacing them).
+    [[nodiscard]] TableResult<bool> select(TablePosition position, bool extend, bool additive) {
         if (auto ready = refresh(); !ready) return std::unexpected(ready.error());
         if (mode_ == TableSelectionMode::none) return error(TableErrorCode::invalid, "Table selection is disabled");
         if (!normalize(position, *index_)) return error(TableErrorCode::invalid, "Table position cannot be selected");
         if (!selectable(position)) return error(TableErrorCode::invalid, "Table position cannot be selected");
-        TableSelection next{extend && mode_ == TableSelectionMode::range && selection_ ? selection_->anchor : position, std::move(position)};
-        if (selection_ == next) return false;
+        const bool extended = extend && (mode_ == TableSelectionMode::range || mode_ == TableSelectionMode::rows) && selection_;
+        TableSelection next{extended ? selection_->anchor : position, position};
+        std::vector<std::string> rows;
+        if (mode_ == TableSelectionMode::rows) {
+            const auto& data = index_->snapshot();
+            if (extended) {
+                if (additive) rows = rows_;
+                auto first = *index_->row(next.anchor.row), last = *index_->row(position.row);
+                if (first > last) std::swap(first, last);
+                for (auto row = first; row <= last; ++row) if (data.rows[row].enabled) rows.push_back(data.rows[row].key);
+            } else if (additive) {
+                rows = rows_;
+                if (auto found = std::ranges::find(rows, position.row); found != rows.end()) rows.erase(found);
+                else rows.push_back(position.row);
+            } else rows.push_back(position.row);
+            ordered_rows(rows, *index_);
+        }
+        if (selection_ == next && rows_ == rows) return false;
         if (revision_ == (std::numeric_limits<std::uint64_t>::max)()) return error(TableErrorCode::exhausted, "Table view revision exhausted");
-        selection_ = std::move(next); ++revision_; return true;
+        selection_ = std::move(next); rows_ = std::move(rows); ++revision_; return true;
+    }
+    [[nodiscard]] TableResult<bool> toggle(TablePosition position) { return select(std::move(position), false, true); }
+    // Selects every enabled row (rows mode) or the whole selectable range
+    // (range mode). Single selection has no "all" and reports no change.
+    [[nodiscard]] TableResult<bool> select_all() {
+        if (auto ready = refresh(); !ready) return std::unexpected(ready.error());
+        if (mode_ == TableSelectionMode::none) return error(TableErrorCode::invalid, "Table selection is disabled");
+        if (mode_ == TableSelectionMode::single) return false;
+        const auto& data = index_->snapshot();
+        std::optional<TablePosition> first, last;
+        const auto total = data.rows.size() * data.columns.size();
+        for (std::size_t item = 0; item < total && !first; ++item) {
+            TablePosition position{data.rows[item / data.columns.size()].key, data.columns[item % data.columns.size()].key};
+            if (normalize(position, *index_) && selectable(position)) first = std::move(position);
+        }
+        for (std::size_t item = total; item > 0 && !last; --item) {
+            TablePosition position{data.rows[(item - 1) / data.columns.size()].key, data.columns[(item - 1) % data.columns.size()].key};
+            if (normalize(position, *index_) && selectable(position)) last = std::move(position);
+        }
+        if (!first || !last) return false;
+        std::vector<std::string> rows;
+        if (mode_ == TableSelectionMode::rows) for (const auto& row : data.rows) if (row.enabled) rows.push_back(row.key);
+        TableSelection next{std::move(*first), std::move(*last)};
+        if (selection_ == next && rows_ == rows) return false;
+        if (revision_ == (std::numeric_limits<std::uint64_t>::max)()) return error(TableErrorCode::exhausted, "Table view revision exhausted");
+        selection_ = std::move(next); rows_ = std::move(rows); ++revision_; return true;
+    }
+    // Selected row keys in source order: the row set in rows mode, otherwise
+    // the rows covered by the current range.
+    [[nodiscard]] TableResult<std::vector<std::string>> selected_rows() {
+        if (auto ready = refresh(); !ready) return std::unexpected(ready.error());
+        if (mode_ == TableSelectionMode::rows) return rows_;
+        auto covered = range(); if (!covered) return std::unexpected(covered.error());
+        std::vector<std::string> rows;
+        if (*covered) for (auto row = (*covered)->first_row; row <= (*covered)->last_row; ++row) rows.push_back(index_->snapshot().rows[row].key);
+        return rows;
     }
     [[nodiscard]] TableResult<bool> navigate(TableDirection direction, bool extend = false) {
         if (auto ready = refresh(); !ready) return std::unexpected(ready.error());
@@ -294,16 +353,22 @@ public:
     }
     [[nodiscard]] TableResult<bool> clear_selection() {
         if (auto ready = refresh(); !ready) return std::unexpected(ready.error());
-        if (!selection_) return false;
+        if (!selection_ && rows_.empty()) return false;
         if (revision_ == (std::numeric_limits<std::uint64_t>::max)()) return error(TableErrorCode::exhausted, "Table view revision exhausted");
-        selection_.reset(); ++revision_; return true;
+        selection_.reset(); rows_.clear(); ++revision_; return true;
     }
     [[nodiscard]] TableResult<bool> set_mode(TableSelectionMode mode) {
         if (owner_ != std::this_thread::get_id()) return error(TableErrorCode::wrong_thread, "Table controller requires its owner thread");
-        if (unsigned(mode) > unsigned(TableSelectionMode::range)) return error(TableErrorCode::invalid, "Invalid table selection mode");
+        if (unsigned(mode) > unsigned(TableSelectionMode::rows)) return error(TableErrorCode::invalid, "Invalid table selection mode");
         if (mode_ == mode) return false;
         if (revision_ == (std::numeric_limits<std::uint64_t>::max)()) return error(TableErrorCode::exhausted, "Table view revision exhausted");
-        mode_ = mode; if (mode == TableSelectionMode::none) selection_.reset();
+        std::vector<std::string> rows;
+        if (mode == TableSelectionMode::rows && selection_ && index_) {
+            const auto first = index_->row(selection_->anchor.row), last = index_->row(selection_->current.row);
+            if (first && last) for (auto row = (std::min)(*first, *last); row <= (std::max)(*first, *last); ++row)
+                if (index_->snapshot().rows[row].enabled) rows.push_back(index_->snapshot().rows[row].key);
+        }
+        mode_ = mode; rows_ = std::move(rows); if (mode == TableSelectionMode::none) selection_.reset();
         else if (mode == TableSelectionMode::single && selection_) selection_->anchor = selection_->current;
         ++revision_; return true;
     }
@@ -351,6 +416,10 @@ public:
         return revision_;
     }
 private:
+    static void ordered_rows(std::vector<std::string>& rows, const TableIndex& index) {
+        std::ranges::sort(rows, {}, [&](const std::string& key) { return *index.row(key); });
+        rows.erase(std::unique(rows.begin(), rows.end()), rows.end());
+    }
     [[nodiscard]] static bool normalize(TablePosition& position, const TableIndex& index) {
         const auto row = index.row(position.row), column = index.column(position.column);
         if (!row || !column) return false;
@@ -376,9 +445,20 @@ private:
         auto selected = selection_;
         if (selected && (!normalize(selected->anchor, *next) || !normalize(selected->current, *next) ||
                          !valid(selected->anchor) || !valid(selected->current))) selected.reset();
-        if (selected != selection_ && revision_ == (std::numeric_limits<std::uint64_t>::max)())
+        // Row-set selection keeps surviving keys in the new source order.
+        auto rows = rows_;
+        std::erase_if(rows, [&](const std::string& key) { const auto row = next->row(key); return !row || !next->snapshot().rows[*row].enabled; });
+        ordered_rows(rows, *next);
+        if (!selected && !rows.empty()) {
+            for (const auto& column : next->snapshot().columns) {
+                TablePosition position{rows.front(), column.key};
+                if (normalize(position, *next) && valid(position)) { selected = TableSelection{position, position}; break; }
+            }
+        }
+        const bool changed = selected != selection_ || rows != rows_;
+        if (changed && revision_ == (std::numeric_limits<std::uint64_t>::max)())
             return error(TableErrorCode::exhausted, "Table view revision exhausted");
-        if (selected != selection_) { selection_ = std::move(selected); ++revision_; }
+        if (changed) { selection_ = std::move(selected); rows_ = std::move(rows); ++revision_; }
         index_ = std::move(*next); snapshot_ = std::move(*snapshot); return {};
     }
     [[nodiscard]] static std::unexpected<TableError> error(TableErrorCode code, std::string message) {
@@ -388,6 +468,7 @@ private:
     std::shared_ptr<const TableSnapshot> snapshot_;
     std::optional<TableIndex> index_;
     std::optional<TableSelection> selection_;
+    std::vector<std::string> rows_;
     TableSelectionMode mode_;
     const std::thread::id owner_ = std::this_thread::get_id();
     std::uint64_t revision_ = 0;

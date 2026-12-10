@@ -160,3 +160,11 @@ LVUI 파서·컴파일러 실행 심볼이 없다. Dreamscapes 관측 기준선�
 변경하지 않았다. 이 결과는 실제 제품 프레임 지연이나 모든 플랫폼의 완료를 의미하지
 않는다. 원시 로그·소스 해시·범위는
 `build/lvui-completion/collection-navigation-verification-20261026.json`에 기록한다.
+
+## 2026-12-09 편집 명령
+
+탐색이 붙은 반복(`for … navigation:`)은 `onEditCommand: vm.handler`를 받는다(C++
+`CollectionNavigationEvents::edit_command`). 격자에 초점이 있을 때 Cmd/Ctrl+C·X·V와 삭제 키를
+`lvui::EditCommand`로 넘기며 입력 필드·네이티브 컨트롤이 활성이면 넘기지 않는다. 이와 함께 macOS에서
+Cmd+A가 `WidgetKey::select_all`로 들어오는 경우에도 전체 선택이 동작하도록 고쳤다(이전에는 Control·Meta
+수정자를 요구해 macOS에서 동작하지 않았다). 지정하지 않으면 기존 동작이다.
