@@ -224,3 +224,16 @@ Cmd/Ctrl+A로 `select_all()`을 호출한다. `onEditCommand`(C++ `NativeTableCa
 Cmd+Backspace/Delete, 그 밖은 수정키 없는 Delete이다. 텍스트 입력·네이티브 컨트롤·네이티브 탐색이
 활성인 동안에는 넘기지 않으므로 입력 필드의 Cmd/Ctrl+C·V는 가로채지 않는다. 지정하지 않으면 기존
 동작 그대로이다. `tests/native_owned_table_rows.cpp`(`LVUI.OwnedTable.RowsAndEditCommands`)가 검사한다.
+
+## 2026-12-11 읽기 전용 행 활성화
+
+`Table`의 선택적 `onRowActivated`는 읽기 전용 행의 키를 C++ 콜백에 전달한다. 같은 행에서의 유효한 더블 클릭, 선택 행의 Enter 및 접근성 활성화가 경로이며, 편집 가능한 표와 콜백이 없는 표는 기존 동작을 유지한다. 포인터 장치·행·데이터 리비전·릴리스 위치가 일치해야 하고, 드래그·수정키·텍스트 입력 중에는 잘못된 활성화를 거부한다. 네이티브 클릭 횟수가 없는 경우에는 400ms 이내의 연속 클릭을 확인한다. 콜백은 위젯 퇴역을 유발할 수 있으므로 호출 후 기존 상태를 다시 사용하지 않는다.
+
+`LVUI.OwnedTable.Codegen`, `LVUI.OwnedTable.Editing`, `LVUI.OwnedTable.RowsAndEditCommands`는 생성 코드와 합성 포인터·키보드·접근성 입력, 잘못된 클릭의 거부를 창 없이 검사한다. 실제 운영체제 입력과 화면 표시는 확인하지 않았다.
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-11T09:31:36+09:00 | Storage 복원에 필요한 표·컬렉션 입력 계약과 검증 범위 기록
+
+---
+수정: Codex (OpenAI Codex) · 2026-12-11 09:31 KST · 표·컬렉션 입력 계약 추가

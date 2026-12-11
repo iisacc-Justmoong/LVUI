@@ -76,6 +76,7 @@ struct NativeNavigationBackend final {
     std::vector<std::vector<std::string>> selection_events;
     ii::core::Observable<int> file_revision{0};
     ii::core::Observable<bool> select_on_click{true};
+    ii::core::Observable<bool> toggle_on_space{true};
     int button_actions=0;
     static inline std::function<void()> on_activate;
     void focus_changed(std::string key){focus_events.push_back(std::move(key));}

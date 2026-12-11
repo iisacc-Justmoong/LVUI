@@ -14,7 +14,7 @@
       "document_id": "urn:iisacc:document:30e0169e461e2fc2c6eb09f56fe91aacb59a019f33700a616d983418c9ea0c5c",
       "source": "AGENT.md",
       "agent_json": "docs/Entrypoints/AGENT.agent.json",
-      "source_sha256": "fcd182326f411e446bf074731075745971e776582ee7920c2023ce717b88805c",
+      "source_sha256": "10d890fb76dded680426c54c4d9f803920bc43fff33973c4f1252d9489f08b39",
       "role": "instructions"
     },
     {
@@ -84,7 +84,7 @@
       "document_id": "urn:iisacc:document:7084a2188eb8a982df0199c0f4a41a77988069b12a92feed99ebb77a2de3ca2d",
       "source": "docs/CollectionNavigation.md",
       "agent_json": "docs/CollectionNavigation.agent.json",
-      "source_sha256": "5afb4173e917b0f905dbae91f4eb92d8bc2e07164f12a6ccc54729c8bef7d236",
+      "source_sha256": "840bab76fccee112a3b26157eb8c46dafc67425494ec51f38b3ddd2804639075",
       "role": "guide"
     },
     {
@@ -840,7 +840,7 @@
       "document_id": "urn:iisacc:document:c38fa630e3780511d11f966aafb01239a44e80568bd64b5e06f764f7060e38da",
       "source": "docs/NativeOwnedTable.md",
       "agent_json": "docs/NativeOwnedTable.agent.json",
-      "source_sha256": "6b31a2cd19d3b88f94ed7ae2158a546bbc3fad6e9501871cbee3344b0dce87c4",
+      "source_sha256": "4b218cc7a813bf699acd8286ce2a49656fbcef48faef0403cc080035dc4fd266",
       "role": "guide"
     },
     {

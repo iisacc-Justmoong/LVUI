@@ -7,6 +7,7 @@ Window {
              itemWidth: 150, spacing: 10, width: 480, height: 200,
              navigation: nav, selectionMode: .multiple,
              selectOnClick: vm.select_on_click,
+             toggleOnSpace: vm.toggle_on_space,
              navigationFilter: item.title != "Disabled",
              onCurrentChanged: vm.focus_changed,
              onSelectionChanged: vm.selection_changed,

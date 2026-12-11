@@ -34,6 +34,14 @@ void navigation(){
     check(take(f.state->snapshots()).size()<140,"Offscreen navigation instantiated the entire model");
 }
 void selection(){
+    {
+        Fixture f; f.key(gui::WidgetKey::home); f.key(gui::WidgetKey::space);
+        check(f.nav().state.get().selected_keys.empty(),"Space must toggle selection by default");
+        f.model().toggle_on_space.set(false); f.key(gui::WidgetKey::space);
+        check(f.nav().state.get().selected_keys.empty(),"A reserved Space key changed collection selection");
+        f.model().toggle_on_space.set(true); f.key(gui::WidgetKey::space);
+        check(f.nav().is_selected("0"),"Re-enabling the Space toggle did not restore selection");
+    }
     Fixture f;f.key(gui::WidgetKey::end);f.key(gui::WidgetKey::up,true);
     check(f.nav().state.get().selected_keys==std::vector<std::string>{"996","997","999"},"Shift range selected an ineligible key or lost its anchor");
     auto original=f.model().items.get();f.model().items.set({original[0],original[1],original[2]});

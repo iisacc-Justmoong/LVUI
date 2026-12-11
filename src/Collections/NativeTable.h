@@ -59,6 +59,9 @@ struct NativeTableCallbacks final {
     // Set to receive focus-scoped copy/cut/paste/delete instead of the table's
     // own clipboard keys. Unset keeps the previous key behavior.
     std::function<void(EditCommand)> edit_command;
+    // Receives the stable row key after a completed double click, Enter, or
+    // accessible activation. The host never edits the source for this action.
+    std::function<void(std::string)> row_activated;
 };
 struct NativeTableClipboard final {
     std::function<ii::core::Result<std::string>()> read;

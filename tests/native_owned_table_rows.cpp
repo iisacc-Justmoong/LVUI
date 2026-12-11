@@ -3,6 +3,7 @@
 #include "table_host_test_binding.h"
 #include <iiGUI/WidgetState.h>
 
+#include <algorithm>
 #include <memory>
 #include <optional>
 #include <stdexcept>
@@ -33,10 +34,11 @@ int main() {
     lvui::native::TableInput input; input.controller = controller; input.appearance.width = 200; input.appearance.height = 124;
     auto tree = std::make_shared<detail::WidgetState>([](ii::runtime::Task task) { task(); });
     auto host = take(tree->content_host({}, "host", {240, 160}));
-    std::optional<lvui::native::NativeTable> table; std::vector<lvui::EditCommand> commands; std::size_t selections = 0;
+    std::optional<lvui::native::NativeTable> table; std::vector<lvui::EditCommand> commands; std::vector<std::string> activated; std::size_t selections = 0;
     good(host.set_content([&](WidgetBuilder& builder) -> ii::core::Result<void> {
         auto view = lvui::native::NativeTable::create(builder, {}, "table", input,
-            {.selection_changed = [&](auto) { ++selections; }, .edit_command = [&](lvui::EditCommand command) { commands.push_back(command); }});
+            {.selection_changed = [&](auto) { ++selections; }, .edit_command = [&](lvui::EditCommand command) { commands.push_back(command); },
+             .row_activated = [&](std::string row) { activated.push_back(std::move(row)); }});
         if (!view) return std::unexpected(view.error()); table = *view; return {};
     }));
     (void)take(table->frame());
@@ -79,6 +81,29 @@ int main() {
     good(tree->input(plain_delete));
 #endif
     require(commands.size() == 3, "An edit command fired during text input or without its modifier");
+
+    const auto press = [&](double y, std::uint32_t count, double timestamp, double releaseY) {
+        WidgetInput down{.kind=WidgetInputKind::pointer_down, .x=40, .y=y, .timestamp=timestamp, .buttons=1, .native_click_count=count};
+        good(tree->input(down)); auto up=down; up.kind=WidgetInputKind::pointer_up; up.y=releaseY; good(tree->input(up));
+    };
+    press(34,1,1.0,34); press(34,2,1.2,34);
+    require(activated==std::vector<std::string>{"r0"}, "A completed double click must activate the selected row once");
+    good(tree->input({.kind=WidgetInputKind::key_down, .key=WidgetKey::enter}));
+    require(activated==std::vector<std::string>({"r0","r0"}), "Enter must activate the current row");
+    press(34,1,2.0,34); press(74,2,2.2,74);
+    press(34,1,3.0,34); press(34,2,3.2,74);
+    require(activated.size()==2, "Different rows and dragged releases must not activate a row");
+    auto textEnter=WidgetInput{.kind=WidgetInputKind::key_down, .key=WidgetKey::enter, .text_input_active=true};
+    good(tree->input(textEnter));
+    require(activated.size()==2, "Text input must not activate the table row");
+    press(34,0,4.0,34); press(34,0,4.2,34);
+    require(activated.size()==3 && activated.back()=="r0", "Timed double clicks work when the platform supplies no click count");
+    (void)take(tree->drawing_snapshot({240,160}));
+    const auto accessible=take(tree->accessibility_snapshots());
+    const auto cell=std::ranges::find_if(accessible,[](const auto &node){return node.native_class=="iiGUI.VirtualAccessibility" && node.accessibility_name=="Name, row 1";});
+    require(cell!=accessible.end(), "The accessible first row must exist");
+    good(tree->input({.kind=WidgetInputKind::activate,.target=cell->id}));
+    require(activated.size()==4 && activated.back()=="r0", "Accessible activation must forward the selected row");
 
     tree->close();
 }
