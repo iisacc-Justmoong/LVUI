@@ -10,79 +10,80 @@
   },
   "source": {
     "path": "docs/Contract.md",
-    "sha256": "eb6a678c77fecefb7a1ced14ebe1072160c07c742e25970c578259874e3d8fc9",
-    "bytes": 2880,
-    "line_count": 41,
+    "sha256": "f88b5eb296ae14d985e67ef1c24aa19f784420b585a39e7a1b8a2b58207bc25a",
+    "bytes": 3016,
+    "line_count": 42,
     "encoding": "utf-8",
     "language": "ko"
   },
   "document": {
     "title": "LVUI-Svelte 계약",
-    "role": "guide",
+    "role": "reference",
     "authority": "markdown_source"
   },
   "blocks": [
     {
+      "id": "b000001",
       "kind": "heading",
       "start_line": 1,
       "end_line": 1,
       "raw": "# LVUI-Svelte 계약\n",
       "level": 1,
-      "title": "LVUI-Svelte 계약",
-      "id": "b000001"
+      "title": "LVUI-Svelte 계약"
     },
     {
+      "id": "b000002",
       "kind": "blank",
       "start_line": 2,
       "end_line": 2,
-      "raw": "\n",
-      "id": "b000002"
+      "raw": "\n"
     },
     {
+      "id": "b000003",
       "kind": "paragraph",
       "start_line": 3,
       "end_line": 6,
-      "raw": "LVUI-Svelte는 Svelte 5에서 LVUI 디자인을 표현하는 시각 컴포넌트 패키지이다.\n네이티브 LVUI 언어·컴파일러·런타임, iiGUI, Qt, WebAssembly 및 애플리케이션\n상태나 라우터에 연결하지 않는다. 브라우저의 일반적인 HTML 입력과 컴포넌트\n자체의 시각적 상호작용은 허용한다.\n",
-      "id": "b000003"
+      "raw": "LVUI-Svelte는 Svelte 5에서 LVUI 디자인을 표현하는 시각 컴포넌트 패키지이다.\n네이티브 LVUI 언어·컴파일러·런타임, iiGUI, Qt, WebAssembly 및 애플리케이션\n상태나 라우터에 연결하지 않는다. 브라우저의 일반적인 HTML 입력과 컴포넌트\n자체의 시각적 상호작용은 허용한다.\n"
     },
     {
+      "id": "b000004",
       "kind": "blank",
       "start_line": 7,
       "end_line": 7,
-      "raw": "\n",
-      "id": "b000004"
+      "raw": "\n"
     },
     {
+      "id": "b000005",
       "kind": "paragraph",
       "start_line": 8,
       "end_line": 9,
-      "raw": "현재 패키지는 비공개이며 로컬 배포 파일로만 사용한다. 공개 레지스트리에\n게시하지 않도록 패키지 매니페스트의 `private` 값을 유지한다.\n",
-      "id": "b000005"
+      "raw": "현재 패키지는 비공개이며 로컬 배포 파일로만 사용한다. 공개 레지스트리에\n게시하지 않도록 패키지 매니페스트의 `private` 값을 유지한다.\n"
     },
     {
+      "id": "b000006",
       "kind": "blank",
       "start_line": 10,
       "end_line": 10,
-      "raw": "\n",
-      "id": "b000006"
+      "raw": "\n"
     },
     {
+      "id": "b000007",
       "kind": "heading",
       "start_line": 11,
       "end_line": 11,
       "raw": "## 공개 범위\n",
       "level": 2,
-      "title": "공개 범위",
-      "id": "b000007"
+      "title": "공개 범위"
     },
     {
+      "id": "b000008",
       "kind": "blank",
       "start_line": 12,
       "end_line": 12,
-      "raw": "\n",
-      "id": "b000008"
+      "raw": "\n"
     },
     {
+      "id": "b000009",
       "kind": "list",
       "start_line": 13,
       "end_line": 25,
@@ -90,75 +91,74 @@
       "items": [
         {
           "marker": "-",
-          "text": "`lvrs-svelte@0.2.1`에서 공개한 59개의 컴포넌트 이름을 Svelte 태그로 제공한다. 이름의 기준은 `tests/legacy-tags.json`이다. 삭제되었던 앱 셸, 레이아웃과 라우터는 포함하지 않는다.",
+          "text": "`lvrs-svelte@0.2.1`에서 공개한 59개의 컴포넌트 이름을 Svelte 태그로 제공한다.",
           "checked": null
         },
         {
           "marker": "-",
-          "text": "태그 이름이 호환성 계약이다. 기존 패키지의 모든 속성, 이벤트 및 유틸리티 함수의 완전한 호환은 약속하지 않는다. 컴포넌트는 콘텐츠와 시각 상태를 입력으로 받고 해당 HTML 요소의 상호작용을 노출할 수 있다.",
+          "text": "태그 이름이 호환성 계약이다. 기존 패키지의 모든 속성, 이벤트 및 유틸리티 함수의",
           "checked": null
         },
         {
           "marker": "-",
-          "text": "파일 입력의 선택 상태는 브라우저가 소유한다. `InputField`의 `type=\"file\"`에는 `text`를 파일 경로로 쓰지 않으며, 선택 결과는 전달된 원래 입력 이벤트의 `target.files`에서 읽는다.",
+          "text": "파일 입력의 선택 상태는 브라우저가 소유한다. `InputField`의 `type=\"file\"`에는",
           "checked": null
         },
         {
           "marker": "-",
-          "text": "`LvrsThemeProvider`는 기존 태그를 유지하는 컨테이너이며 임의 테마를 전역에 적용하지 않는다. LVUI의 색상·타이포그래피 토큰이 디자인 기준이다.",
+          "text": "`LvrsThemeProvider`는 기존 태그를 유지하는 컨테이너이며 임의 테마를 전역에",
           "checked": null
         },
         {
           "marker": "-",
-          "text": "서버 렌더링과 Svelte 5의 클라이언트 빌드에서 모든 공개 태그를 사용할 수 있어야 한다. 사용자 애플리케이션에서 공급하는 Svelte 외에 런타임 의존성은 없다.",
+          "text": "서버 렌더링과 Svelte 5의 클라이언트 빌드에서 모든 공개 태그를 사용할 수 있어야",
           "checked": null
         }
-      ],
-      "id": "b000009"
+      ]
     },
     {
+      "id": "b000010",
       "kind": "blank",
       "start_line": 26,
       "end_line": 26,
-      "raw": "\n",
-      "id": "b000010"
+      "raw": "\n"
     },
     {
+      "id": "b000011",
       "kind": "heading",
       "start_line": 27,
       "end_line": 27,
       "raw": "## 디자인 자산과 검증\n",
       "level": 2,
-      "title": "디자인 자산과 검증",
-      "id": "b000011"
+      "title": "디자인 자산과 검증"
     },
     {
+      "id": "b000012",
       "kind": "blank",
       "start_line": 28,
       "end_line": 28,
-      "raw": "\n",
-      "id": "b000012"
+      "raw": "\n"
     },
     {
+      "id": "b000013",
       "kind": "paragraph",
       "start_line": 29,
       "end_line": 34,
-      "raw": "색상과 타이포그래피 값은 같은 저장소의 `catalog/lvui-style-tokens.json`에서\n생성한다. 패키지에 생성된 CSS가 포함되므로 소비 시에는 네이티브 LVUI가 필요 없다.\n브라우저의 재질 블러는 원본 네이티브 재질의 근사치이며 픽셀 단위 일치를 보장하지\n않는다. LVUI 아이콘과 Figma 디자인 자산은 `resources/design-assets/`에서 배포\n패키지로 복사한다. 아이콘 및 초기 컴포넌트 구조의 출처와 라이선스는 `NOTICE.md`에\n기록한다.\n",
-      "id": "b000013"
+      "raw": "색상과 타이포그래피 값은 같은 저장소의 `catalog/lvui-style-tokens.json`에서\n생성한다. 패키지에 생성된 CSS가 포함되므로 소비 시에는 네이티브 LVUI가 필요 없다.\n브라우저의 재질 블러는 원본 네이티브 재질의 근사치이며 픽셀 단위 일치를 보장하지\n않는다. LVUI 아이콘과 Figma 디자인 자산은 `resources/design-assets/`에서 배포\n패키지로 복사한다. 아이콘 및 초기 컴포넌트 구조의 출처와 라이선스는 `NOTICE.md`에\n기록한다.\n"
     },
     {
+      "id": "b000014",
       "kind": "blank",
       "start_line": 35,
       "end_line": 35,
-      "raw": "\n",
-      "id": "b000014"
+      "raw": "\n"
     },
     {
+      "id": "b000015",
       "kind": "paragraph",
       "start_line": 36,
-      "end_line": 41,
-      "raw": "자동 검증은 태그 목록, 토큰 생성 결과, 모든 태그의 서버 렌더링 및 클라이언트\n컴파일, 배포 파일의 구성과 소비자 빌드를 확인한다. 가상 DOM에서는 입력 바인딩,\n체크박스, 툴팁 연결, 대화상자, 계층 접기·펼치기와 메뉴 키보드 처리를 확인한다.\n가상 DOM 검증은 실제 브라우저 렌더링 또는 보조 기술 검증을 뜻하지 않는다.\n2026-12-03의 실제 브라우저 확인 방법, Figma 비교 대상과 제한은\n`docs/VisualAudit.md`에 기록한다.\n",
-      "id": "b000015"
+      "end_line": 42,
+      "raw": "자동 검증은 태그 목록, 토큰 생성 결과, 모든 태그의 서버 렌더링 및 클라이언트\n컴파일, 배포 파일의 구성과 소비자 빌드를 확인한다. 가상 DOM에서는 입력 바인딩,\n체크박스, 툴팁 연결, 대화상자, 계층 접기·펼치기와 메뉴 키보드 처리를 확인한다.\n가상 DOM 검증은 실제 브라우저 렌더링 또는 보조 기술 검증을 뜻하지 않는다.\n패키지 검사는 Windows에서도 현재 Node와 npm CLI를 사용하며 실제 지침 파일 `AGENTS.md`의 포함을 확인한다.\n2026-12-03의 실제 브라우저 확인 방법, Figma 비교 대상과 제한은\n`docs/VisualAudit.md`에 기록한다.\n"
     }
   ],
   "outline": [
@@ -230,7 +230,7 @@
     "tables": []
   },
   "provenance": {
-    "generator": "codex-document-projection",
+    "generator": "workspace-docs",
     "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true
