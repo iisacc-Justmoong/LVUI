@@ -79,5 +79,15 @@ Window { VStack {
     if(!menu||menu->find("divider_port(")==menu->npos||menu->find("MenuItemBinding<")==menu->npos)return 105;
     auto bundles=lvui::compile_native("import vm Model\nlet Actions(): [View] = [MenuItem(), MenuDivider(), MenuItem()]\nWindow { Menu { if (vm.show) { Actions() }\nfor (item in vm.items, key: item.id) { Actions() } } }");
     if(!bundles||bundles->find("lvui_generated::detail_menu::MenuCapture")==bundles->npos||bundles->find("->add_group(")==bundles->npos)return 106;
+    std::string nested = "Window { ";
+    for (int i = 0; i < 24; ++i) nested += "VStack { ";
+    nested += "Label(text: \"nested\")";
+    for (int i = 0; i < 24; ++i) nested += " }";
+    nested += " }";
+    auto nested_layout = lvui::compile_native(nested);
+    if (!nested_layout || nested_layout->find("nested") == nested_layout->npos) return 107;
+    auto nested_dialogs = lvui::compile_native(
+        "Window { Modal { VStack { Modal { VStack { Modal { Label(text: \"nested dialog\") } } } } } }");
+    if (!nested_dialogs || nested_dialogs->find("nested dialog") == nested_dialogs->npos) return 108;
     std::cout << "Relocated LVUI component compiler consumer passed\n";
 }

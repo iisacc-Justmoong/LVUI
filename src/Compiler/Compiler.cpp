@@ -1051,15 +1051,17 @@ class Generator final {
     std::string factory_call(const std::string& receiver,const std::string& method,const std::vector<std::string>& arguments)const{
         const auto call=receiver+"."+method;
         if(arguments.empty())return call+"()";
-        std::string locals,probe,actual;
+        std::string locals,aliases="using _lvui_factory_receiver = decltype(("+receiver+")); ",probe,actual;
         for(std::size_t index=0;index<arguments.size();++index){
             const auto name="_lvui_factory_arg_"+std::to_string(index),slot=std::to_string(index);
             locals+="auto "+name+" = [scope]([[maybe_unused]] lvui::native::ReadContext& context) -> decltype(auto) { return ("+arguments[index]+"); }; ";
+            const auto type="_lvui_factory_type_"+slot;
+            aliases+="using "+type+" = decltype("+name+"); ";
             if(!probe.empty()){probe+=", ";actual+=", ";}
-            probe+="lvui::native::Methods::argument_value<selected["+slot+"]>(std::declval<lvui::native::ReadContext&>(), std::declval<decltype("+name+")&>())";
+            probe+="lvui::native::Methods::argument_value<selected["+slot+"]>(std::declval<lvui::native::ReadContext&>(), std::declval<"+type+"&>())";
             actual+="lvui::native::Methods::argument_value<retained["+slot+"]>(context, "+name+")";
         }
-        return "[&]() -> decltype(auto) { "+locals+"constexpr auto retained = lvui::native::Methods::arguments<"+std::to_string(arguments.size())+">([]<auto selected>() { return requires { std::declval<decltype(("+receiver+"))>()."+method+"("+probe+"); }; }); return "+call+"("+actual+"); }()";
+        return "[&]() -> decltype(auto) { "+locals+aliases+"constexpr auto retained = lvui::native::Methods::arguments<"+std::to_string(arguments.size())+">([]<auto selected>() { return requires { std::declval<_lvui_factory_receiver>()."+method+"("+probe+"); }; }); return "+call+"("+actual+"); }()";
     }
     std::string method_query_code(const Value& value,const MethodQuery& query,SourcePosition at,bool initial)const{
         if(!identifier(query.method))error(at,"Invalid public C++ method name");
@@ -2471,7 +2473,31 @@ class Generator final {
             const auto supplied=button&&target.signature->arguments.empty()?std::string{}:arguments;
             invocation="lvui::native::invoke_callback<"+callback_signature(*target.signature)+">(handler"+(supplied.empty()?std::string{}:", "+supplied)+")";
         }
-        auto call=target.access.revision.empty()||!publish_revision?"(void)"+invocation+";":"(void)lvui::native::invoke("+target.access.revision+", [&]() -> decltype(auto) { return "+invocation+"; });";
+        // MSVC rejects an implicit capture inside a callback created in a
+        // surrounding lambda's initializer. Name the callback parameters
+        // explicitly; invocation is synchronous and preserves their references.
+        std::string capture="[&handler";
+        std::size_t begin=0;
+        int angles=0,round=0,square=0;
+        auto append_capture=[&](std::string_view part){
+            auto end=part.find_last_not_of(" \t");
+            if(end==std::string_view::npos)return;
+            auto start=end+1;
+            while(start>0&&(std::isalnum(static_cast<unsigned char>(part[start-1]))||part[start-1]=='_'))--start;
+            const std::string name(part.substr(start,end-start+1));
+            if(!identifier(name))throw std::logic_error("Cannot identify native callback parameter");
+            capture+=", &"+name;
+        };
+        for(std::size_t index=0;index<parameter.size();++index){
+            const auto c=parameter[index];
+            if(c=='<')++angles;else if(c=='>')--angles;
+            else if(c=='(')++round;else if(c==')')--round;
+            else if(c=='[')++square;else if(c==']')--square;
+            else if(c==','&&angles==0&&round==0&&square==0){append_capture(std::string_view(parameter).substr(begin,index-begin));begin=index+1;}
+        }
+        if(!parameter.empty())append_capture(std::string_view(parameter).substr(begin));
+        capture+="]";
+        auto call=target.access.revision.empty()||!publish_revision?"(void)"+invocation+";":"(void)lvui::native::invoke("+target.access.revision+", "+capture+"() -> decltype(auto) { return "+invocation+"; });";
         return "lvui::native::returned_callback(scope, native_bindings, [scope]([[maybe_unused]] lvui::native::ReadContext& context) -> decltype(auto) { return "+target.factory+"; }, []([[maybe_unused]] const auto& scope, auto& handler"+(parameter.empty()?std::string{}:", "+parameter)+") { "+call+" })";
     }
     std::pair<std::string,double> text_role(const Inputs& values) const {
@@ -6504,57 +6530,20 @@ class Generator final {
               "            if (auto publishing = widgets.on_publish(["+connection+"] { "+connection+"->activate(); }); !publishing) return publishing;\n"
               "            { auto binding = native_bindings->bind([scope]([[maybe_unused]] lvui::native::ReadContext& context) { return "+expression+"; }, ["+connection+"](const auto& selection) { return "+connection+"->select(selection); }); if (!binding) return std::unexpected(binding.error()); }\n";
     }
-    void emit(const View& view, const std::string& parent,const Inputs* menu_parent=nullptr, bool figma_normalized=false) {
-        if (view.ignore_safe_area)
-            error(*view.ignore_safe_area, "ignoreSafeArea requires a Window-type component");
-        if (view.lexical_context) {
-            if (view.lexical_context > slot_environments.size()) error(view.position, "Invalid supplied View context");
-            const auto outer = environment();
-            const auto captured = slot_environments[view.lexical_context - 1];
-            environment(captured);
-            auto child = view; child.lexical_context = 0;
-            emit(child, parent, menu_parent);
-            environment(outer);
-            return;
-        }
-        if(has_materialized_inputs(view)){emit_scoped(view,parent,menu_parent);return;}
-        if (view.condition) { emit_conditional(view, parent,menu_parent); return; }
-        if (view.repetition) { emit_repetition(view,parent,menu_parent); return; }
-        if (!view.custom_component.empty()) {
-            if (++view_expansion_depth > 64) error(view.position, "Maximum View value expansion depth is 64");
-            if(++view_expansions>16384)error(view.position,"View composition expansion limit is 16384");
-            const auto found = view_values.find(view.custom_component);
-            if (found == view_values.end()) error(view.position, "Unknown lexical View value '" + view.custom_component + "'");
-            const auto definition = found->second;
-            const auto outer_environment = environment();
-            const auto supplied = instantiate_view(view, *definition);
-            const auto outer_prefix = id_prefix;
-            id_prefix += view.custom_component + "@" + std::to_string(next_view_instance++) + "/";
-            emit(supplied, parent, menu_parent);
-            environment(outer_environment);
-            id_prefix = outer_prefix;
-            --view_expansion_depth;
-            return;
-        }
-        if (!view.bindings.empty() || !view.imports.empty()) { emit_scoped(view, parent, menu_parent); return; }
-        if (!figma_normalized && view.component && !view.fragment && detail::is_figma_component(view.component->spelling)) {
-            auto canonical = view;
-            if (detail::normalize_figma_component(canonical, [&](const Value& value) {
-                    return native_expression(value) || constants.contains(value.text) || script_local(value.text);
-                })) {
-                emit(canonical, parent, menu_parent, true);
-                return;
-            }
-        }
-        if(view.fragment){
-            if(!view.inputs.empty())error(view.position,"A View sequence has no root inputs");
-            for(const auto& child:view.children)emit(child,parent,menu_parent);
-            return;
-        }
+    // Keep the large widget-construction frame off recursive child walks.
+    struct PreparedWidget {
+        Inputs values;
+        std::string variable;
+        std::string submenu_owner;
+        bool modal, sheet, segmented, tabbar, menu, menu_item, tooltip, card, header, media_card;
+    };
+#if defined(_MSC_VER)
+    __declspec(noinline)
+#endif
+    auto prepare_widget(const View& view, const std::string& parent) {
         const auto kind=view.component->spelling=="ListItemComposite"?std::string_view{"ListItem"}:
             view.component->spelling=="AbstractInputBar"?std::string_view{"InputField"}:view.component->spelling;
         if (kind == "Scene") error(view.position, "Scene requires an Application parent");
-        if(kind=="QueryConnection"){emit_query_connection(view);return;}
         const bool stack=kind=="VStack" || kind=="HStack" || kind=="ZStack";
         const bool scroll=kind=="ScrollView";
         const bool icon_button=kind=="IconButton" || kind=="IconMenuButton";
@@ -6913,9 +6902,12 @@ class Generator final {
         } else {
             owned_progress_runtime=true;
         }
+        // Defer the large, nonrecursive construction frame until any popup
+        // children have been compiled. Captured values describe this widget;
+        // the original view remains alive for the entire emit call.
+        return [=, &view, this](const std::string& content) mutable -> PreparedWidget {
         if((sheet)){
             const auto native="sheet_"+variable,derived="sheet_inputs_"+variable;
-            const auto content=modal_content(view,"SheetContentFactory",false);
             const auto close_factory=owned_sheet_close_factory();
             const bool dynamic=std::ranges::any_of(values,[&](const auto& pair){return pair.first!="open"&&pair.first!="visible"&&pair.first!="opacity"&&pair.first!="flex"&&!pair.first.starts_with("on")&&native_expression(pair.second->value);});
             const auto callbacks="ii::gui::NativeSheetCallbacks{.opened = "+action(values,"onOpened")+", .closed = "+action(values,"onClosed")+
@@ -6972,7 +6964,6 @@ class Generator final {
         }
         else if((modal)){
             const auto native="modal_"+variable,derived="modal_inputs_"+variable;
-            const auto content=modal_content(view);
             const bool dynamic=std::ranges::any_of(values,[&](const auto& pair){return pair.first!="open"&&pair.first!="visible"&&pair.first!="opacity"&&pair.first!="flex"&&!pair.first.starts_with("on")&&native_expression(pair.second->value);});
             const auto action_callback=[&](std::string_view name){auto callback=action(values,name);return callback=="{}"?std::string("std::function<void()>{}"):callback;};
             const auto callbacks="lvui::native::NativeModalCallbacks{.actions = std::array<std::function<void()>, 3>{"+action_callback("onPrimaryClicked")+", "+action_callback("onSecondaryClicked")+", "+action_callback("onTertiaryClicked")+"}, .opened = "+action(values,"onOpened")+", .closed = "+action(values,"onClosed")+", .canceled = "+action(values,"onCanceled")+"}";
@@ -8178,6 +8169,70 @@ class Generator final {
                 body+="            if (auto attached = menu_"+variable+"->register_item("+name+"->weak_group_port()); !attached) return attached;\n";
             }
         }
+        return {std::move(values), variable, submenu_owner, modal, sheet, segmented, tabbar,
+                menu, menu_item, tooltip, card, header, media_card};
+        };
+    }
+
+    void emit(const View& view, const std::string& parent,const Inputs* menu_parent=nullptr, bool figma_normalized=false) {
+        if (view.ignore_safe_area)
+            error(*view.ignore_safe_area, "ignoreSafeArea requires a Window-type component");
+        if (view.lexical_context) {
+            if (view.lexical_context > slot_environments.size()) error(view.position, "Invalid supplied View context");
+            const auto outer = environment();
+            const auto captured = slot_environments[view.lexical_context - 1];
+            environment(captured);
+            auto child = view; child.lexical_context = 0;
+            emit(child, parent, menu_parent);
+            environment(outer);
+            return;
+        }
+        if(has_materialized_inputs(view)){emit_scoped(view,parent,menu_parent);return;}
+        if (view.condition) { emit_conditional(view, parent,menu_parent); return; }
+        if (view.repetition) { emit_repetition(view,parent,menu_parent); return; }
+        if (!view.custom_component.empty()) {
+            if (++view_expansion_depth > 64) error(view.position, "Maximum View value expansion depth is 64");
+            if(++view_expansions>16384)error(view.position,"View composition expansion limit is 16384");
+            const auto found = view_values.find(view.custom_component);
+            if (found == view_values.end()) error(view.position, "Unknown lexical View value '" + view.custom_component + "'");
+            const auto definition = found->second;
+            const auto outer_environment = environment();
+            const auto supplied = instantiate_view(view, *definition);
+            const auto outer_prefix = id_prefix;
+            id_prefix += view.custom_component + "@" + std::to_string(next_view_instance++) + "/";
+            emit(supplied, parent, menu_parent);
+            environment(outer_environment);
+            id_prefix = outer_prefix;
+            --view_expansion_depth;
+            return;
+        }
+        if (!view.bindings.empty() || !view.imports.empty()) { emit_scoped(view, parent, menu_parent); return; }
+        if (!figma_normalized && view.component && !view.fragment && detail::is_figma_component(view.component->spelling)) {
+            auto canonical = view;
+            if (detail::normalize_figma_component(canonical, [&](const Value& value) {
+                    return native_expression(value) || constants.contains(value.text) || script_local(value.text);
+                })) {
+                emit(canonical, parent, menu_parent, true);
+                return;
+            }
+        }
+        if(view.fragment){
+            if(!view.inputs.empty())error(view.position,"A View sequence has no root inputs");
+            for(const auto& child:view.children)emit(child,parent,menu_parent);
+            return;
+        }
+        if (view.component->spelling == "QueryConnection") { emit_query_connection(view); return; }
+        auto finish_widget = prepare_widget(view, parent);
+        std::string content;
+        if (view.component->spelling == "Sheet") content = modal_content(view, "SheetContentFactory", false);
+        else if (view.component->spelling == "Modal") content = modal_content(view);
+        auto prepared = finish_widget(content);
+        const auto& values = prepared.values;
+        const auto& variable = prepared.variable;
+        const auto& submenu_owner = prepared.submenu_owner;
+        const auto [modal, sheet, segmented, tabbar, menu, menu_item, tooltip, card, header, media_card] =
+            std::tuple{prepared.modal, prepared.sheet, prepared.segmented, prepared.tabbar, prepared.menu,
+                       prepared.menu_item, prepared.tooltip, prepared.card, prepared.header, prepared.media_card};
         if((!modal&&!sheet)){
             const auto previous_style=active_segmented_style;
             const auto previous_tabbar=active_tabbar_registration;

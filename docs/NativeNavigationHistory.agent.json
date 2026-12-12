@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/NativeNavigationHistory.md",
-    "sha256": "14be069c8622053f112d94fa5b4dd9f59104effbc269a5a61d127ad5ddb0b22c",
-    "bytes": 2592,
-    "line_count": 32,
+    "sha256": "0700702a2b299dd1f886a88db778806601e1b6d16d089e7d35f9f95569ba16f7",
+    "bytes": 2808,
+    "line_count": 34,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -70,35 +70,35 @@
       "id": "b000007",
       "kind": "paragraph",
       "start_line": 18,
-      "end_line": 23,
-      "raw": "이력은 최대 65536개 항목, 항목당 계산 예산 2 MiB, 전체 계산 예산 16 MiB이다.\n매개변수는 링크와 같은 4096개 노드·깊이 64·문자열 및 바이트 1 MiB 한도를\n따른다. 계산 예산에는 경로·값의 크기와 노드별 고정 비용을 포함하지만 외부 페이지\n객체, 보유 중인 후보 사본이나 allocator의 실제 메타데이터까지 포함하지 않는다.\n예산 초과나 잘못된 후보는 기존 이력을 보존한다. `state()`는 현재 항목과 revision,\n깊이·계산 예산만 복사하고 `entries()`는 명시적으로 전체 이력 사본을 만든다.\n"
+      "end_line": 25,
+      "raw": "이력은 최대 65536개 항목, 항목당 계산 예산 2 MiB, 전체 계산 예산 16 MiB이다.\n매개변수는 링크와 같은 4096개 노드·깊이 64·문자열 및 바이트 1 MiB 한도를\n따른다. 계산 예산에는 경로·값의 크기와 노드별 고정 비용을 포함하지만 외부 페이지\n객체, 보유 중인 후보 사본이나 allocator의 실제 메타데이터까지 포함하지 않는다.\n예산 초과나 잘못된 후보는 기존 이력을 보존한다. `state()`는 현재 항목과 revision,\n깊이·계산 예산만 복사하고 `entries()`는 명시적으로 전체 이력 사본을 만든다.\n내부 이력은 불변 항목을 공유 소유하여 컨테이너 이동이 예외를 던지지 않도록 한다.\n반환한 항목 사본을 수정해도 확정된 이력이나 기존 후보는 바뀌지 않는다.\n"
     },
     {
       "id": "b000008",
       "kind": "blank",
-      "start_line": 24,
-      "end_line": 24,
+      "start_line": 26,
+      "end_line": 26,
       "raw": "\n"
     },
     {
       "id": "b000009",
       "kind": "paragraph",
-      "start_line": 25,
-      "end_line": 27,
+      "start_line": 27,
+      "end_line": 29,
       "raw": "변경과 조회는 이력을 만든 스레드에서만 허용한다. 항목 제거·교체 중 객체 소멸자가\n이력에 재진입하면 부분 상태를 노출하지 않고 `busy`로 거절한다. 외부 페이지 객체가\n별도로 일으킨 부수 효과를 되돌린다는 뜻은 아니다.\n"
     },
     {
       "id": "b000010",
       "kind": "blank",
-      "start_line": 28,
-      "end_line": 28,
+      "start_line": 30,
+      "end_line": 30,
       "raw": "\n"
     },
     {
       "id": "b000011",
       "kind": "paragraph",
-      "start_line": 29,
-      "end_line": 32,
+      "start_line": 31,
+      "end_line": 34,
       "raw": "이 모델은 화면을 게시하거나 탐색 이벤트를 자동으로 발생시키지 않는다. 독립\n[페이지 라우터](NativePageRouter.md)는 후보 뷰의 생성과 이력 확정, 호스트 게시를 연결한다.\n경로 패턴은 [경로 계약](NativeRoutes.md), 앱이 주입하는 탐색 경계는\n[링크 계약](NativeLinks.md)을 따른다.\n"
     }
   ],
@@ -143,21 +143,21 @@
         "label": "페이지 라우터",
         "target": "NativePageRouter.md",
         "kind": "relative",
-        "line": 30
+        "line": 32
       },
       {
         "block_id": "b000011",
         "label": "경로 계약",
         "target": "NativeRoutes.md",
         "kind": "relative",
-        "line": 31
+        "line": 33
       },
       {
         "block_id": "b000011",
         "label": "링크 계약",
         "target": "NativeLinks.md",
         "kind": "relative",
-        "line": 32
+        "line": 34
       }
     ],
     "tables": []

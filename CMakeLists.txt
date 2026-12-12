@@ -642,7 +642,11 @@ install(FILES cmake/LVUIAot.cmake cmake/LVUIInstallApplication.cmake cmake/RunLV
 install(FILES cmake/iiGUILvui.cmake cmake/iiGUIRunLvui.cmake DESTINATION "${_package}")
 install(DIRECTORY example/HelloAndroid example/HelloHosts example/HelloWorld
     DESTINATION ${CMAKE_INSTALL_DATADIR}/LVUI/examples PATTERN build EXCLUDE)
-install(FILES resources/platform/ios/LVUIInfo.plist.in DESTINATION "${_package}/ios")
+if(WIN32 AND NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/resources/platform/ios/LVUIInfo.plist.in")
+    message(STATUS "Windows package omits the unavailable iOS bundle template; iOS deployment still requires it")
+else()
+    install(FILES resources/platform/ios/LVUIInfo.plist.in DESTINATION "${_package}/ios")
+endif()
 install(FILES resources/platform/web/shell.html DESTINATION "${_package}/web")
 install(FILES example/Web/Declarative/CMakeLists.txt example/Web/Declarative/Main.lvui
     example/Web/Declarative/WebCounterModel.h DESTINATION ${CMAKE_INSTALL_DATADIR}/LVUI/examples/Web/Declarative)
@@ -683,6 +687,7 @@ if(BUILD_TESTING AND LVUI_BUILD_COMPILER_TOOLS)
     set(_lvui_resource_runner "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/resource_runner.py" auto "${CMAKE_CURRENT_SOURCE_DIR}/resources")
     if(TARGET LVUICompilerBridge)
         add_executable(LVUICompilerBridgeTests tests/python_bridge.cpp)
+        target_compile_features(LVUICompilerBridgeTests PRIVATE cxx_std_23)
         target_include_directories(LVUICompilerBridgeTests PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/include")
         target_link_libraries(LVUICompilerBridgeTests PRIVATE LVUICompilerBridge)
         add_test(NAME LVUI.PythonBridge.Native COMMAND LVUICompilerBridgeTests)
@@ -2750,6 +2755,10 @@ if(BUILD_TESTING AND LVUI_BUILD_COMPILER_TOOLS)
     add_test(NAME LVUI.NativeInstalled COMMAND ${_lvui_resource_runner} "${Python3_EXECUTABLE}" -B
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/native_install.py"
         --workspace @WORK@ --build "${CMAKE_CURRENT_BINARY_DIR}" --core "${iiSDKCore_DIR}" --color "${iiColorManager_DIR}" --cmake "${CMAKE_COMMAND}")
+    add_test(NAME LVUI.NativeAotCompilerDependency COMMAND ${_lvui_resource_runner} "${Python3_EXECUTABLE}" -B
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/native_aot_compiler_dependency.py"
+        --workspace @WORK@ --cmake "${CMAKE_COMMAND}" --compiler "$<TARGET_FILE:lvui-compile>" --library "$<TARGET_FILE:LVUI>")
+    set_tests_properties(LVUI.NativeAotCompilerDependency PROPERTIES TIMEOUT 120)
     # This check builds relocated consumers for enabled modules and negative C++ probes.
     # Its cold compiler/package time is separate from UI or runtime latency.
     # Allow the complete package build under sanitizers and cold OS executable assessment.

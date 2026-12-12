@@ -18,6 +18,11 @@ function(lvui_generate)
     else()
         set(_compiler "$<TARGET_FILE:LVUI::lvui-compile>")
         set(_dependency LVUI::lvui-compile)
+        # The executable may dynamically link the compiler implementation. An
+        # updated shared library must invalidate already generated headers too.
+        if(TARGET LVUI::LVUI)
+            list(APPEND _dependency LVUI::LVUI)
+        endif()
     endif()
     cmake_path(ABSOLUTE_PATH ARG_SOURCE BASE_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" OUTPUT_VARIABLE _source)
     set(_output "${CMAKE_CURRENT_BINARY_DIR}/${ARG_NAME}.generated.h")

@@ -48,7 +48,7 @@ public:
 // can build the candidate view and commit only after that build succeeds.
 class NavigationHistory final {
     static constexpr std::size_t max_entries=65536,max_entry_bytes=2*1024*1024,max_total_bytes=16*1024*1024;
-    struct Stored final {NavigationEntry entry;std::size_t cost=0;};
+    struct Stored final {std::shared_ptr<const NavigationEntry> entry;std::size_t cost=0;};
     static_assert(std::is_nothrow_move_constructible_v<Stored>&&std::is_nothrow_move_assignable_v<Stored>);
     std::thread::id owner_=std::this_thread::get_id();
     std::shared_ptr<const int> identity_=std::make_shared<const int>(0);
@@ -92,13 +92,13 @@ public:
                 }else if(operation==NavigationOperation::replace){
                     const auto retained=entries_.empty()?0:retained_bytes_-entries_.back().cost;
                     if(*cost>max_total_bytes-retained)return ii::core::fail(ii::core::ErrorCode::out_of_range,"Navigation history budget exceeded");
-                    plan.result_bytes_=retained+*cost;plan.changes_=entries_.empty()||entries_.back().entry!=*input;
-                }else {plan.result_bytes_=*cost;plan.changes_=entries_.size()!=1||entries_.front().entry!=*input;}
+                    plan.result_bytes_=retained+*cost;plan.changes_=entries_.empty()||*entries_.back().entry!=*input;
+                }else {plan.result_bytes_=*cost;plan.changes_=entries_.size()!=1||*entries_.front().entry!=*input;}
                 plan.destination_=std::make_shared<const NavigationEntry>(std::move(*input));
             }else if(operation==NavigationOperation::pop||operation==NavigationOperation::pop_to_root){
                 if(!entries_.empty()){
                     const auto index=operation==NavigationOperation::pop&&entries_.size()>1?entries_.size()-2:0;
-                    plan.destination_=std::make_shared<const NavigationEntry>(entries_[index].entry);
+                    plan.destination_=entries_[index].entry;
                     plan.changes_=entries_.size()>1;
                     if(plan.changes_)plan.result_bytes_=operation==NavigationOperation::pop?retained_bytes_-entries_.back().cost:entries_.front().cost;
                 }
@@ -116,10 +116,10 @@ public:
         Guard guard(active_);
         try {
             switch(plan.operation_){
-            case NavigationOperation::push:{Stored next{*plan.destination_,plan.entry_cost_};entries_.push_back(std::move(next));break;}
-            case NavigationOperation::replace:{Stored next{*plan.destination_,plan.entry_cost_};
+            case NavigationOperation::push:{Stored next{plan.destination_,plan.entry_cost_};entries_.push_back(std::move(next));break;}
+            case NavigationOperation::replace:{Stored next{plan.destination_,plan.entry_cost_};
                 if(entries_.empty())entries_.push_back(std::move(next));else std::swap(entries_.back(),next);break;}
-            case NavigationOperation::set_root:{std::vector<Stored> next;next.push_back({*plan.destination_,plan.entry_cost_});entries_.swap(next);break;}
+            case NavigationOperation::set_root:{std::vector<Stored> next;next.push_back({plan.destination_,plan.entry_cost_});entries_.swap(next);break;}
             case NavigationOperation::pop:entries_.pop_back();break;
             case NavigationOperation::pop_to_root:entries_.erase(entries_.begin()+1,entries_.end());break;
             case NavigationOperation::clear:entries_.clear();break;
@@ -129,12 +129,12 @@ public:
     }
     [[nodiscard]] ii::core::Result<NavigationHistoryState> state()const {
         if(auto checked=ready();!checked)return std::unexpected(checked.error());
-        try {NavigationHistoryState result{revision_,entries_.size(),retained_bytes_,std::nullopt};if(!entries_.empty())result.current=entries_.back().entry;return result;}
+        try {NavigationHistoryState result{revision_,entries_.size(),retained_bytes_,std::nullopt};if(!entries_.empty())result.current=*entries_.back().entry;return result;}
         catch(...){return ii::core::fail(ii::core::ErrorCode::failed,"Navigation state snapshot failed",std::current_exception());}
     }
     [[nodiscard]] ii::core::Result<std::vector<NavigationEntry>> entries()const {
         if(auto checked=ready();!checked)return std::unexpected(checked.error());
-        try {std::vector<NavigationEntry> result;result.reserve(entries_.size());for(const auto& entry:entries_)result.push_back(entry.entry);return result;}
+        try {std::vector<NavigationEntry> result;result.reserve(entries_.size());for(const auto& entry:entries_)result.push_back(*entry.entry);return result;}
         catch(...){return ii::core::fail(ii::core::ErrorCode::failed,"Navigation history snapshot failed",std::current_exception());}
     }
 };

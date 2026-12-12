@@ -1,8 +1,13 @@
 #pragma once
 
 // C++ public entry for LVUI; the linked components select the API.
-// Qt exposes `slots` as a macro. Suspend it while parsing LVUI declarations,
+// Preserve platform and Qt macros while parsing LVUI declarations,
 // and restore the consumer's exact macro state after the umbrella include.
+#if defined(small)
+#pragma push_macro("small")
+#undef small
+#define LVUI_RESTORE_WINDOWS_SMALL
+#endif
 #if defined(slots)
 #pragma push_macro("slots")
 #undef slots
@@ -260,4 +265,8 @@
 #if defined(LVUI_RESTORE_QT_EMIT)
 #pragma pop_macro("emit")
 #undef LVUI_RESTORE_QT_EMIT
+#endif
+#if defined(LVUI_RESTORE_WINDOWS_SMALL)
+#pragma pop_macro("small")
+#undef LVUI_RESTORE_WINDOWS_SMALL
 #endif
