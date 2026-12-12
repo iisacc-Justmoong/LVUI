@@ -21,8 +21,14 @@ int main() try {
     const auto names = lvui::authored_icon_names();
     check(names.size() == 2860 && std::ranges::is_sorted(names), "Authored inventory changed");
     std::size_t checked = 0;
+    bool checked_utf8_path = false;
     for (const auto name : names) {
-        const auto path = std::filesystem::path(LVUI_AUTHORED_ICON_DIR) / (std::string(name) + ".svg");
+        // Catalog names are UTF-8; narrow filesystem paths use the active
+        // code page on Windows and cannot represent every authored name.
+        std::u8string filename(name.begin(), name.end());
+        filename += u8".svg";
+        const auto path = std::filesystem::path(LVUI_AUTHORED_ICON_DIR) / std::filesystem::path(filename);
+        checked_utf8_path |= std::ranges::any_of(name, [](unsigned char byte) { return byte >= 0x80; });
         std::ifstream in(path, std::ios::binary);
         check(bool(in), "Authored SVG file is unavailable");
         const std::string expected((std::istreambuf_iterator<char>(in)), {});
@@ -37,6 +43,7 @@ int main() try {
         ++checked;
     }
     check(checked == names.size(), "Not all authored SVGs were verified");
+    check(checked_utf8_path, "The catalog no longer exercises non-ASCII filesystem names");
     for (const auto& [alias_name, canonical_name] : lvui::detail::authored_resource_aliases()) {
         const auto alias_value = source->resolve(alias_name);
         const auto exact = lvui::authored_icon_svg(canonical_name);

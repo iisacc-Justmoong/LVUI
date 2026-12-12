@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/DesignIconCatalog.md",
-    "sha256": "5e05b758c93f3cc73b4065abe6d45fb8e0563bda0ade484919113735203dcf40",
-    "bytes": 2785,
-    "line_count": 33,
+    "sha256": "a7676f1ce6b97e2fab23b7a9d9b3dee73d8e5f29f1935c4f31b76d4fefe49dd2",
+    "bytes": 3072,
+    "line_count": 37,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -100,6 +100,20 @@
       "start_line": 30,
       "end_line": 33,
       "raw": "매니페스트의 목록·해시·SVG 안전성, 기존 목록의 바이트 보존, 별칭·동시 접근·오류,\n생성 위젯과 앱의 공급자 연결을 자동 검사한다. Figma와 같은 아이콘 뷰박스 및 대표\n아이콘의 독립 렌더링을 검사하며, 다른 플랫폼 GPU나 실제 앱 창의 시각 동등성을\n이 헤드리스 검사로 주장하지 않는다.\n"
+    },
+    {
+      "id": "b000012",
+      "kind": "blank",
+      "start_line": 34,
+      "end_line": 34,
+      "raw": "\n"
+    },
+    {
+      "id": "b000013",
+      "kind": "paragraph",
+      "start_line": 35,
+      "end_line": 37,
+      "raw": "원본 카탈로그 검사는 이름을 UTF-8 파일 경로로 변환해 모든 SVG와 임베드된 바이트를\n대조한다. ASCII가 아닌 이름도 반드시 검사하여 Windows의 로컬 코드 페이지 설정에\n따라 원본 파일을 찾지 못하는 회귀를 확인한다.\n"
     }
   ],
   "outline": [
@@ -132,6 +146,13 @@
         "block_id": "b000011",
         "line": 33,
         "text": "이 헤드리스 검사로 주장하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000013",
+        "line": 36,
+        "text": "대조한다. ASCII가 아닌 이름도 반드시 검사하여 Windows의 로컬 코드 페이지 설정에",
         "basis": "lexical_match",
         "context": "paragraph"
       }
