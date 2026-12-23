@@ -1,5 +1,6 @@
 from pathlib import Path
 import errno
+import os
 import re
 import unittest
 from unittest.mock import patch
@@ -49,8 +50,8 @@ class PackageWorkspaceTest(unittest.TestCase):
 
     def test_redirects_both_manifests_and_rejects_ambiguous_scripts(self):
         build, owner = Path("/project/build"), Path("/project/resources/.t/abcd")
-        text = str(build / "install_local_manifest.txt") + "\n" + str(build / "${CMAKE_INSTALL_MANIFEST}")
-        self.assertNotIn(str(build), workspace.redirect_manifest(text, build, owner))
+        text = (build / "install_local_manifest.txt").as_posix() + "\n" + (build / "${CMAKE_INSTALL_MANIFEST}").as_posix()
+        self.assertNotIn(build.as_posix(), workspace.redirect_manifest(text, build, owner))
         with self.assertRaises(ValueError):
             workspace.redirect_manifest(text + "\n" + text, build, owner)
 
@@ -93,6 +94,25 @@ class PackageWorkspaceTest(unittest.TestCase):
         del cache['iiNetwork_DIR']
         with self.assertRaisesRegex(ValueError, 'iiNetwork_DIR'):
             native_install.image_io_consumer_options(cache)
+
+    def test_windows_nested_consumer_uses_bounded_object_paths(self):
+        self.assertEqual(native_install.platform_consumer_options('win32'),
+                         ['-DCMAKE_OBJECT_PATH_MAX=200', '-DCMAKE_CXX_SCAN_FOR_MODULES=OFF'])
+        self.assertEqual(native_install.platform_consumer_options('darwin'), [])
+
+    def test_windows_relocated_consumer_uses_the_relocated_runtime_first(self):
+        environment = {'PATH': 'existing', 'OTHER': 'unchanged'}
+        relocated = Path('relocated')
+        runtime = str(relocated / 'bin')
+        dependencies = [Path('core'), Path('gui')]
+        actual = native_install.relocated_consumer_environment(environment, relocated, Path('bin'), 'win32', dependencies)
+        self.assertEqual(actual['PATH'], os.pathsep.join([runtime, str(Path('core/bin')), str(Path('gui/bin')), 'existing']))
+        self.assertEqual(actual['OTHER'], 'unchanged')
+        self.assertEqual(environment['PATH'], 'existing')
+        self.assertEqual(native_install.relocated_consumer_environment({}, relocated, Path('tools'), 'win32')['PATH'],
+                         str(relocated / 'tools'))
+        self.assertEqual(native_install.relocated_consumer_environment(environment, relocated, Path('bin'), 'darwin'),
+                         environment)
 
     def test_image_io_install_must_match_enabled_configuration(self):
         self.assertTrue(native_install.image_io_consumer_required({'LVUI_BUILD_IMAGE_IO': 'ON'}, True))

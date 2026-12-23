@@ -60,6 +60,22 @@ def image_io_consumer_options(cache):
             if cache.get(name) and not cache[name].endswith("-NOTFOUND")]
 
 
+def platform_consumer_options(platform):
+    # The fixture uses headers rather than C++ modules and can have a deep
+    # relocated prefix. Bound MSVC object paths without changing app defaults.
+    return ['-DCMAKE_OBJECT_PATH_MAX=200', '-DCMAKE_CXX_SCAN_FOR_MODULES=OFF'] if platform == 'win32' else []
+
+
+def relocated_consumer_environment(environment, relocated, bin_dir, platform, dependency_prefixes=()):
+    result = environment.copy()
+    if platform == 'win32':
+        paths = [str(relocated / bin_dir)] + [str(prefix / 'bin') for prefix in dependency_prefixes]
+        if result.get('PATH'):
+            paths.append(result['PATH'])
+        result['PATH'] = os.pathsep.join(paths)
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--build", type=Path, required=True)
@@ -79,6 +95,7 @@ def main():
     gui_options = [f"-D{name}={cache[name]}" for name in ("Vulkan_INCLUDE_DIR", "Vulkan_LIBRARY")
                    if cache.get(name) and not cache[name].endswith("-NOTFOUND")]
     consumer_options=[f'-D{name}={cache[name]}' for name in ('CMAKE_CXX_COMPILER','CMAKE_CXX_FLAGS','CMAKE_EXE_LINKER_FLAGS','CMAKE_OSX_DEPLOYMENT_TARGET') if cache.get(name)]
+    consumer_options.extend(platform_consumer_options(sys.platform))
     # Do not accidentally satisfy a public dependency through the developer's
     # global SDK search paths. The consumer supplies its dependencies explicitly.
     environment = os.environ.copy()
@@ -108,16 +125,34 @@ def main():
         run(args.cmake, f"-DCMAKE_INSTALL_PREFIX={installed}", "-P", str(local_script))
         relocated = outputs / "relocated"
         installed.rename(relocated)
+        package_dirs = [args.core, args.color]
+        package_dirs.extend(Path(cache[name]) for name in (
+            'iiGUI_DIR', 'iiFileProviderNative_DIR', 'iiFileProviderCoreIO_DIR',
+            'iiNetwork_DIR', 'iiVisualCodec_DIR', 'iiJson_DIR')
+            if cache.get(name) and not cache[name].endswith('-NOTFOUND'))
+        dependency_prefixes = list(dict.fromkeys(path.resolve().parents[2] for path in package_dirs))
+        environment = relocated_consumer_environment(environment, relocated, paths['bin'], sys.platform,
+                                                     dependency_prefixes)
         profile = cache.get("LVUI_CORE_PROFILE_HINT", "")
         if profile:
             profile_path = outputs / "iiSDKCore" / profile
             profile_path.parent.mkdir(parents=True, exist_ok=True)
             profile_path.symlink_to(args.core.resolve().parents[2], target_is_directory=True)
         package_dir = relocated / paths["lib"] / "cmake/LVUI"
+        source_root = Path(__file__).resolve().parents[1]
+        ios_source = source_root / "resources/platform/ios/LVUIInfo.plist.in"
+        ios_installed = package_dir / "ios/LVUIInfo.plist.in"
+        if ios_source.is_file():
+            if not ios_installed.is_file() or ios_installed.read_bytes() != ios_source.read_bytes():
+                raise RuntimeError("The installed iOS bundle template differs from its source")
+        elif sys.platform != "win32" or ios_installed.exists():
+            raise RuntimeError("The iOS bundle template is missing or an invented template was installed")
+        web_source = source_root / "resources/platform/web/shell.html"
+        if (package_dir / "web/shell.html").read_bytes() != web_source.read_bytes():
+            raise RuntimeError("The installed Web shell differs from its source")
         builtin_icons = (relocated / paths["include"] / "LVUI/BuiltinIconAssets.h").read_text(encoding="utf-8")
         symbol_entry = re.search(r'"sliderSymbolSun", R"(?P<delimiter>LVUI\d+)\((?P<svg>.*?)\)(?P=delimiter)"',
                                  builtin_icons, re.DOTALL)
-        source_root = Path(__file__).resolve().parents[1]
         sys.path.insert(0, str(source_root / "tools"))
         from embed_icons import resolve_svg_tokens
         raw_symbol = (source_root / "resources/icons/sliderSymbolSun.svg").read_text(encoding="utf-8")

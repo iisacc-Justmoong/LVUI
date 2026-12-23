@@ -26,6 +26,8 @@ def main():
         'temporary_argument': ('struct Arg {Arg()=default;Arg(const Arg&)=delete;Arg(Arg&&)=delete;};struct Backend {Arg argument(){return {};}auto make(const Arg&){return []{};}};', 'Window { PushButton(vm.make(vm.argument())) }', True),
         'rvalue_argument': ('struct Arg {};struct Backend {Arg argument(){return {};}auto make(Arg&&){return []{};}void make(Arg&)=delete;};', 'Window { PushButton(vm.make(vm.argument())) }', True),
         'lvalue_argument': ('struct Arg {Arg()=default;Arg(const Arg&)=delete;Arg(Arg&&)=delete;};struct Backend {Arg argument;auto make(Arg&){return []{};}void make(Arg&&)=delete;};', 'Window { PushButton(vm.make(vm.argument)) }', True),
+        'repeated_string_argument': ('struct Row {std::string id;friend bool operator==(const Row&,const Row&)=default;};struct Backend {ii::core::Observable<std::vector<Row>> rows;auto make(const std::string&){return []{};}};', 'Window { VStack { for (row in vm.rows, key: row.id) { PushButton(onClick: callback(vm.make(row.id))) } } }', True),
+        'conditional_size_callback': ('struct Backend {ii::core::Observable<bool> visible{true};void sizeChanged(double,double){}};', 'Window { if (vm.visible) { EventListener(onSizeChanged: vm.sizeChanged) {} } }', True),
         'immovable_value_argument': ('struct Arg {Arg()=default;Arg(const Arg&)=delete;Arg(Arg&&)=delete;};struct Backend {Arg argument(){return {};}auto make(Arg){return []{};}};', 'Window { PushButton(vm.make(vm.argument())) }', True),
         'mixed_immovable_arguments': ('struct Arg {Arg()=default;Arg(const Arg&)=delete;Arg(Arg&&)=delete;};struct Node {auto make(const Arg&,Arg){return []{};}};struct Backend {Node node;Arg argument(){return {};}};', 'Window { PushButton(vm.node.make(vm.argument(),vm.argument())) }', True),
         'result_function': ('struct Backend {auto make(){return []{return std::string("Native");};}};', 'let render: () -> String = vm.make()\nWindow { Label(text: render()) }', True),
@@ -41,9 +43,9 @@ def main():
     unexpected = []
     with provider.TemporaryDirectory(prefix='native-factory-capture-types-', dir=args.workspace) as temporary:
         root = Path(temporary)
-        includes = [root, source / 'src', args.build / 'include', args.build / 'lvui-generated-icons', (args.core / '../../../include').resolve(), (args.color / '../../../include').resolve(), args.gui / 'src', args.gui_include, args.gui_export_include]
+        includes = [root, source / 'src', source / 'src/ModuleImports', args.build / 'include', args.build / 'lvui-generated-icons', (args.core / '../../../include').resolve(), (args.color / '../../../include').resolve(), args.gui / 'src', args.gui / 'src/ModuleImports', args.gui_include, args.gui_export_include]
         for name, (members, body, valid) in cases.items():
-            provider.write_text(root / 'Fixture.h', '#pragma once\n#include <iiSDKCore/Core/Property/Observable.h>\n#include <memory>\n#include <functional>\n#include <string>\n#include <cstdint>\n' + members + '\n')
+            provider.write_text(root / 'Fixture.h', '#pragma once\n#include <iiSDKCore/Core/Property/Observable.h>\n#include <memory>\n#include <functional>\n#include <string>\n#include <vector>\n#include <cstdint>\n' + members + '\n')
             provider.write_text(root / 'View.lvui', 'import vm Backend\n' + body + '\n')
             generated = subprocess.run([str(args.compiler), '--name', 'FactoryCaptureContract', '--include', 'Fixture.h', str(root / 'View.lvui')], text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             if generated.returncode:
@@ -64,7 +66,7 @@ def main():
     provider.write_text(destination, json.dumps(report, indent=2) + '\n')
     if unexpected:
         raise RuntimeError('Factory capture mismatches: ' + ', '.join(unexpected))
-    print('Factory captures: 14 valid native contracts, 6 rejected')
+    print('Factory captures: 16 valid native contracts, 6 rejected')
 
 
 if __name__ == '__main__':

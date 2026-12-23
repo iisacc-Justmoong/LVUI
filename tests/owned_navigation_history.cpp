@@ -17,6 +17,8 @@ void transactions(){
     require(!history.commit(first),"A committed plan was replayed");
     auto stale=take(history.prepare(Op::push,entry("/stale")));
     auto second=take(history.prepare(Op::push,entry("/reports")));require(take(history.commit(second)),"Second push failed");
+    auto snapshot=take(history.entries());snapshot.front().path="/modified-snapshot";
+    require(take(history.entries()).front().path=="/home","Changing a snapshot changed committed history");
     require(!history.commit(stale)&&take(history.state()).current->path=="/reports","Stale plan changed the committed history");
     auto replacement=take(history.prepare(Op::replace,entry("/settings")));require(take(history.commit(replacement)),"Replace failed");
     auto state=take(history.state());require(state.depth==2&&state.current->path=="/settings","Replace changed the wrong entry");

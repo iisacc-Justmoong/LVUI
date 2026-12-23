@@ -15,7 +15,7 @@
   "files": [
     "build/package",
     "NOTICE.md",
-    "AGENT.md",
+    "AGENTS.md",
     "docs"
   ],
   "svelte": "./build/package/index.js",

@@ -58,10 +58,11 @@ void adaptive(){
     auto action=make_callback_value<void()>(owner,graph,[owner](ReadContext& context){
         return Methods::callable(context,[owner](ReadContext& context){
             auto first=[owner](ReadContext&){return owner->argument();};auto second=first;
+            using First=decltype(first);using Second=decltype(second);
             constexpr auto retained=Methods::arguments<2>([]<auto selected>(){
                 return requires{std::declval<Owner&>().mixed(
-                    Methods::argument_value<selected[0]>(std::declval<ReadContext&>(),std::declval<decltype(first)&>()),
-                    Methods::argument_value<selected[1]>(std::declval<ReadContext&>(),std::declval<decltype(second)&>()));};
+                    Methods::argument_value<selected[0]>(std::declval<ReadContext&>(),std::declval<First&>()),
+                    Methods::argument_value<selected[1]>(std::declval<ReadContext&>(),std::declval<Second&>()));};
             });
             static_assert(retained[0]&&!retained[1]);
             return owner->mixed(Methods::argument_value<retained[0]>(context,first),Methods::argument_value<retained[1]>(context,second));

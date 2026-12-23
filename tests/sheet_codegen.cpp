@@ -8,7 +8,7 @@ int main() {
     for (auto part : {"#include <iiGUI/NativeSheetView.h>", "ii::gui::NativeSheet::create(",
                       "ii::gui::SheetContentFactory", "#include <iiGUI/NativeButtonView.h>",
                       "ii::gui::NativeButton::create(", "lvui::ButtonPalette",
-                      "lvui::figma_defaults::panel_surface_panel", "component.set_options(value)",
+                      "value.configuration.palette.surface = ii::gui::WidgetColor{", "component.set_options(value)",
                       "ii::gui::Widget content", ".canceled = "}) {
         if (code->find(part) == code->npos) throw std::runtime_error(std::string("Independent Sheet lost ") + part);
     }
@@ -17,6 +17,11 @@ int main() {
         throw std::runtime_error("Sheet still requires an LVUI graphical adapter");
     if (code->find("lvrs::") != code->npos || code->find("<LVRS/") != code->npos || code->find("<Qt") != code->npos)
         throw std::runtime_error("Default Sheet depends on a legacy implementation");
+    lvui::NativeCompileOptions style;
+    style.style_tokens.overrides["--lvui-theme-colors-panel-surface-solid"] = lvui::StyleColor{.125, .25, .375, 1};
+    auto styled = lvui::compile_native("Window { Sheet() {} }", style);
+    if (!styled || styled->find("value.configuration.palette.surface = ii::gui::WidgetColor{0.125, 0.25, 0.375, 1}") == styled->npos)
+        throw std::runtime_error("Sheet ignored the configured surface color");
     auto opened = lvui::compile_native("Window { Sheet(id: \"sheet\", open: true, motionEnabled: false) {} }");
     if (!opened || opened->find("bind_popup_open") == opened->npos)
         throw std::runtime_error("Initial Sheet open was not compiled");
