@@ -245,3 +245,35 @@ Figma의 0.12초 포인터 상태 전환은 손잡이의 바깥 테두리 불투
 설정과 속도를 따른다. 프레임 공급이 없거나 비활성화되면 최종 상태로 즉시 정착한다.
 곡선은 LVUI의 out-cubic 이징으로 근사한다. MinMaxLabels·Segmented 유형은
 아직 이 네이티브 슬라이더에서 제공하지 않는다.
+
+## 색상 범위 슬라이더
+
+`ColorRangeSlider`는 [LVUI Figma의 Slider/Color Range 구성 요소](https://www.figma.com/design/0GkItQYSNIR0lZ3iJhfJzc/LVUI?node-id=2087-6686)를
+따르는 네 경계 색조 범위 뷰이다. Figma 구성 요소에는 기본·호버·누름·초점·비활성
+상태와 한국어 동작 Annotation이 있으며 작성 시점에는 공유 라이브러리로 게시하지
+않았다. 색상 띠 자체는 앱 뷰모델이 제공하는 불변 이미지 데이터이다.
+
+`center`, `outerStart`, `innerStart`, `innerEnd`, `outerEnd`는 각각 색조 중심과
+중심 기준의 안쪽·바깥쪽 경계를 지정한다. `source`에는 C++ 뷰모델의
+`shared_ptr<const ii::gui::RasterImage>`를 바인딩한다. 각 값의 `onCenterChanged`,
+`onOuterStartChanged`, `onInnerStartChanged`, `onInnerEndChanged`,
+`onOuterEndChanged`는 사용자 입력을 뷰모델에 전달한다. `enabled`,
+`accessibilityName`과 선택적인 `width`, `height`도 지정할 수 있다. 자식 뷰는
+허용하지 않는다.
+
+LVUI 생성기는 `Text/titleHeaderColor`, 활성 창 악센트와 `Panel/surfaceSolid`,
+`Space/8`, `Size/2`, `Size/22`에서 시각 설정을 공급한다. 위젯의 기본 폭은
+공통 구성 요소의 자연 폭이다. iiGUI가 원형 범위의 기하·입력·접근성·그리기를
+소유하며 LVUI는 선언과 반응형 바인딩을 생성한다. 상세 경계와 수명 계약은
+[iiGUI 자체 렌더링 위젯](../../iiGUI/docs/SelfRenderedWidgets.md#색상-범위-위젯)을 따른다.
+
+macOS에서 생성 코드, LVUI 토큰의 기하 반영, 잘못된 토큰 조합 거부, iiGUI 헤더
+결합과 기존 슬라이더 회귀를 검사하였다. 실제 앱 창의 시각적 일치와 스크린 리더
+동작은 검사하지 않았다.
+
+---
+수정: Codex (GPT-6) · 2026-12-20 20:04 KST · 색상 범위 슬라이더의 LVUI 토큰, 바인딩과 검증 계약을 추가한다.
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-20T20:04:01+09:00 | 네 경계 색상 범위 컴포넌트와 Figma·iiGUI 연결을 기록한다.

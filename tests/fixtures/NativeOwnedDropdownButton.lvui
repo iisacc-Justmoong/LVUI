@@ -7,7 +7,7 @@ Window {
                        method: vm.method, methods: [vm.after, [vm.last]])
         LabelMenuButton(id: "label", text: "Label", onClick: vm.clicked)
         IconMenuButton(id: "icon", iconName: "projectStructure", onClick: vm.clicked)
-        LabelSegmentedControl(forceBorderlessTone: vm.force) {
+        LabelSegmentedControl(forceBorderlessTone: vm.force, backgroundColor: Color.transparent) {
             DropdownButton(id: "contained", text: "Inside", onClick: vm.clicked)
         }
     }

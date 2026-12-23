@@ -1615,6 +1615,9 @@ if(BUILD_TESTING AND LVUI_BUILD_COMPILER_TOOLS)
     add_executable(LVUISliderCompileTests tests/slider.cpp)
     target_link_libraries(LVUISliderCompileTests PRIVATE LVUI::LVUI)
     add_test(NAME LVUI.OwnedSlider.Codegen COMMAND LVUISliderCompileTests)
+    add_executable(LVUIColorRangeSliderCompileTests tests/color_range_slider.cpp)
+    target_link_libraries(LVUIColorRangeSliderCompileTests PRIVATE LVUI::LVUI)
+    add_test(NAME LVUI.ColorRangeSlider.Codegen COMMAND LVUIColorRangeSliderCompileTests)
     add_executable(LVUIToggleSwitchCompileTests tests/toggle_switch.cpp)
     target_link_libraries(LVUIToggleSwitchCompileTests PRIVATE LVUI::LVUI)
     add_test(NAME LVUI.OwnedToggleSwitch.Codegen COMMAND LVUIToggleSwitchCompileTests)
@@ -1813,6 +1816,19 @@ if(BUILD_TESTING AND LVUI_BUILD_COMPILER_TOOLS)
                     CONTENT "#pragma once\n#include \"${_header}\"\n")
             endforeach()
         endforeach()
+        lvui_generate(NAME NativeColorRange SOURCE tests/fixtures/NativeColorRange.lvui
+            INCLUDES NativeColorRangeModel.h OUTPUT_VARIABLE _native_color_range_fixture)
+        add_executable(LVUIColorRangeGeneratedTests tests/native_color_range_generated_compile.cpp "${_native_color_range_fixture}")
+        target_include_directories(LVUIColorRangeGeneratedTests BEFORE PRIVATE "${CMAKE_CURRENT_BINARY_DIR}"
+            "${LVUI_IIGUI_SOURCE_DIR}/src/ModuleImports" tests/fixtures "${LVUI_IIGUI_SOURCE_DIR}/src"
+            "${LVUI_IIGUI_TEST_HEADERS}" "${LVUI_IIGUI_HEADER_DIR}")
+        target_compile_definitions(LVUIColorRangeGeneratedTests PRIVATE IISDK_IMPORT_IIGUI_FULL=1)
+        target_link_libraries(LVUIColorRangeGeneratedTests PRIVATE LVUI::LVUI LVUI::Native)
+        if(NOT EMSCRIPTEN)
+            find_package(Vulkan REQUIRED)
+            target_link_libraries(LVUIColorRangeGeneratedTests PRIVATE Vulkan::Headers)
+        endif()
+        add_test(NAME LVUI.ColorRangeSlider.GeneratedCpp COMMAND LVUIColorRangeGeneratedTests)
         add_test(NAME LVUI.IiGuiHeaderOverlay COMMAND ${CMAKE_COMMAND}
             "-DOVERLAY=${LVUI_IIGUI_TEST_HEADERS}" "-DGUI_SOURCE=${LVUI_IIGUI_SOURCE_DIR}"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/ii_gui_overlay.cmake")
@@ -1953,6 +1969,12 @@ if(BUILD_TESTING AND LVUI_BUILD_COMPILER_TOOLS)
                     "${_native_multi_window_generated}" "${_native_window_close_generated}" "${_native_foreground_generated}" "${LVUI_IIGUI_SOURCE_DIR}/src/Platform/HostWayland.cpp" "${_wayland_caps}"
                     "${LVUI_IIGUI_SOURCE_DIR}/tests/wayland_mocks/WaylandConnectionMock.cpp"
                     "${LVUI_IIGUI_SOURCE_DIR}/tests/wayland_mocks/WidgetSurfaceMock.cpp")
+                # Newer iiGUI mock hosts share the explicit display-information
+                # fallback; older source packages do not contain this file.
+                set(_wayland_display_fallback "${LVUI_IIGUI_SOURCE_DIR}/src/Platform/WaylandDisplayUnavailable.cpp")
+                if(EXISTS "${_wayland_display_fallback}")
+                    target_sources(LVUIWaylandMockApplicationTests PRIVATE "${_wayland_display_fallback}")
+                endif()
                 target_include_directories(LVUIWaylandMockApplicationTests BEFORE PRIVATE
                     "${LVUI_IIGUI_SOURCE_DIR}/tests/wayland_mocks" "${CMAKE_CURRENT_BINARY_DIR}"
                     "${LVUI_IIGUI_TEST_HEADERS}" "${LVUI_IIGUI_HEADER_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures")

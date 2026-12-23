@@ -147,6 +147,11 @@
       "internal": false
     },
     {
+      "name": "ColorRangeSlider",
+      "kind": "view",
+      "internal": false
+    },
+    {
       "name": "ComboBox",
       "kind": "view",
       "internal": false

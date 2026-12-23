@@ -35,6 +35,16 @@ template<class NativeModel,class Decoder,class Widget>struct DropdownHostPolicy 
     using Model=NativeModel;using Input=DropdownInputValue<typename Decoder::Image>;using Tone=ButtonTone;using Rect=ButtonRect;using Color=StyleColor;
     using IconCache=NativeIconCache<Decoder>;using Callbacks=NativeDropdownCallbacks;
     using Event=ButtonEventValue<Widget>;using Method=ButtonMethodValue<Event>;using MethodRegistry=ButtonMethodRegistryValue<Event>;using TonePort=BorderlessTonePort;
+    // The immutable Figma assets are resolved before publication and cached on
+    // the control's owner thread. Application-provided icons remain separate.
+    [[nodiscard]] static auto default_icon(IconCache& cache,double size){return cache.resolve("projectStructure",{},size);}
+    [[nodiscard]] static auto disclosure_icon(IconCache& cache,double size){return cache.resolve("generalchevronDown",{},size);}
+    [[nodiscard]] static std::optional<Color> disclosure_tint(const DropdownConfiguration& config,const ButtonVisual& visual)noexcept{
+        if(!visual.enabled)return config.palette.disabled_text;
+        if(config.tone==Tone::borderless)return config.palette.primary_hover;
+        if(config.tone==Tone::primary||config.tone==Tone::destructive)return visual.text;
+        return std::nullopt;
+    }
     [[nodiscard]] static bool valid_input(const Input& input)noexcept {
         return !(input.icon&&!input.icon_name.empty())&&(!input.icon_source||!input.icon_name.empty())&&input.icon_revision>=0;
     }

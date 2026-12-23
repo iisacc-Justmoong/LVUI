@@ -16,3 +16,9 @@ resources/
 !/resources/platform/web/shell.html
 resources/
 !/svelte/resources/
+!/resources/
+!/resources/icons/
+/resources/icons/*
+!/resources/icons/generalchevronDown.svg
+!/resources/icons/projectStructure.svg
+/resources/platform/

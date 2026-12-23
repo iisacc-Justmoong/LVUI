@@ -29,6 +29,8 @@ struct ListViewHostPolicy final {
     static void publish_context(RowContext& context,RowSnapshot value){ListRowContextPort::publish(context,std::move(value));}
     static void close_context(RowContext& context)noexcept{ListRowContextPort::close(context);}
 };
-template<template<class>class Host,class Drawing,class Field,class Image,class Decoder,class Builder,class Viewport,class Drag>
+// A metadata-only host can inspect the Core policy without a graphics SDK.
+// An executable list host must explicitly provide both framework dependencies.
+template<template<class>class Host,class Drawing,class Field,class Image,class Decoder,class Builder,class Viewport=void,class Drag=void>
 using ListViewBinding=Host<ListViewHostPolicy<Drawing,Field,Image,Decoder,Builder,Viewport,Drag>>;
 } // namespace lvui::native

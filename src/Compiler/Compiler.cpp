@@ -204,7 +204,7 @@ class Generator final {
     bool function_variable_runtime = false,object_input_runtime=false;
     struct AmbientReads final {std::size_t depth;std::set<std::string> expressions;};
     mutable std::vector<AmbientReads> ambient_reads;
-    bool collection_runtime = false,widget_color_runtime=false,panel_paint_runtime=false,widget_layout_runtime=false,window_runtime=false,native_view_runtime=false,owned_progress_runtime=false,owned_image_runtime=false,owned_icon_runtime=false,owned_button_runtime=false,owned_alert_button_runtime=false,owned_alert_runtime=false,owned_sheet_runtime=false,owned_help_runtime=false,owned_dropdown_runtime=false,owned_tab_runtime=false,owned_tabbar_runtime=false,owned_menu_runtime=false,owned_menu_item_runtime=false,owned_popover_runtime=false,owned_modal_runtime=false,owned_color_button_runtime=false,owned_color_surface_runtime=false,owned_color_picker_runtime=false,owned_color_picker_default_runtime=false,owned_hierarchy_item_runtime=false,owned_hierarchy_list_runtime=false,owned_hierarchy_toolbar_runtime=false,owned_hierarchy_panel_runtime=false,owned_list_panel_runtime=false,owned_list_item_runtime=false,owned_list_item_composite_runtime=false,owned_list_item_selector_runtime=false,owned_list_toolbar_runtime=false,owned_list_footer_runtime=false,owned_toolbar_button_runtime=false,owned_table_runtime=false,owned_table_row_runtime=false,owned_table_cell_item_runtime=false,owned_table_header_runtime=false,owned_code_editor_runtime=false,owned_divider_runtime=false,owned_toggle_runtime=false,owned_checkbox_runtime=false,owned_radio_runtime=false,owned_material_runtime=false,owned_link_runtime=false,owned_router_runtime=false,owned_card_runtime=false,owned_media_card_runtime=false,owned_header_runtime=false,owned_listener_runtime=false,owned_avatar_runtime=false,owned_tooltip_runtime=false,owned_slider_runtime=false,owned_input_field_runtime=false,owned_stepper_runtime=false,owned_combo_box_runtime=false,owned_segmented_runtime=false;
+    bool collection_runtime = false,widget_color_runtime=false,panel_paint_runtime=false,widget_layout_runtime=false,window_runtime=false,native_view_runtime=false,owned_progress_runtime=false,owned_image_runtime=false,owned_icon_runtime=false,owned_button_runtime=false,owned_alert_button_runtime=false,owned_alert_runtime=false,owned_sheet_runtime=false,owned_help_runtime=false,owned_dropdown_runtime=false,owned_tab_runtime=false,owned_tabbar_runtime=false,owned_menu_runtime=false,owned_menu_item_runtime=false,owned_popover_runtime=false,owned_modal_runtime=false,owned_color_button_runtime=false,owned_color_surface_runtime=false,owned_color_picker_runtime=false,owned_color_picker_default_runtime=false,owned_hierarchy_item_runtime=false,owned_hierarchy_list_runtime=false,owned_hierarchy_toolbar_runtime=false,owned_hierarchy_panel_runtime=false,owned_list_panel_runtime=false,owned_list_item_runtime=false,owned_list_item_composite_runtime=false,owned_list_item_selector_runtime=false,owned_list_toolbar_runtime=false,owned_list_footer_runtime=false,owned_toolbar_button_runtime=false,owned_table_runtime=false,owned_table_row_runtime=false,owned_table_cell_item_runtime=false,owned_table_header_runtime=false,owned_code_editor_runtime=false,owned_divider_runtime=false,owned_toggle_runtime=false,owned_checkbox_runtime=false,owned_radio_runtime=false,owned_material_runtime=false,owned_link_runtime=false,owned_router_runtime=false,owned_card_runtime=false,owned_media_card_runtime=false,owned_header_runtime=false,owned_listener_runtime=false,owned_avatar_runtime=false,owned_tooltip_runtime=false,owned_slider_runtime=false,owned_color_range_runtime=false,owned_input_field_runtime=false,owned_stepper_runtime=false,owned_combo_box_runtime=false,owned_segmented_runtime=false;
     bool owned_focus_ring_runtime=false;
     bool owned_window_noise_runtime=false;
     bool owned_wheel_guard_runtime=false;
@@ -3561,14 +3561,14 @@ class Generator final {
         if(auto icon=values.find("icon");icon!=values.end()&&!dynamic("icon"))error(icon->second->position,"Dropdown icon requires a native image from a C++ backend");
         std::string setup;
         for(const auto& [field,key]:std::map<std::string,std::string,std::less<>>{
-                {"normal","--lvui-theme-colors-panel-surface-raised"},{"normal_hover","--lvui-theme-colors-panel-surface-alt"},
+                {"normal","--lvui-theme-colors-panel-surface-solid"},{"normal_hover","--lvui-theme-colors-panel-surface-alt"},
                 {"danger","--lvui-theme-colors-action-danger"},{"disabled_background","--lvui-theme-colors-panel-sub-surface"},
-                {"text","--lvui-theme-colors-text-body-color"},{"disabled_text","--lvui-theme-colors-text-disabled-color"}}){
+                {"text","--lvui-theme-colors-text-title-header-color"},{"disabled_text","--lvui-theme-colors-text-disabled-color"}}){
             const auto color=token_color(key);setup+="value.configuration.palette."+field+" = lvui::StyleColor{"+decimal(color.red)+", "+decimal(color.green)+", "+decimal(color.blue)+", "+decimal(color.alpha)+"}; ";
         }
         setup+=danger_state_setup("value.configuration.palette.");
         setup+="value.configuration.palette.primary = "+accent_style(0,initial)+"; value.configuration.palette.primary_hover = "+accent_style(1,initial)+
-            "; value.configuration.palette.primary_pressed = "+accent_style(2,initial)+"; value.configuration.palette.normal_pressed = "+accent_style(3,initial)+"; ";
+            "; value.configuration.palette.primary_pressed = "+accent_style(2,initial)+"; value.configuration.palette.normal_pressed = "+accent_style(4,initial)+"; ";
         setup+="value.configuration.font_size = "+decimal(token_number("--lvui-theme-typography-body-text-body",1,256))+"; ";
         setup+="value.configuration.line_height = "+decimal(token_number("--lvui-theme-typography-body-text-body-line-height",0,8192))+"; ";
         setup+="value.configuration.font_weight = "+decimal(token_number("--lvui-theme-typography-weight-medium",400,700))+"; ";
@@ -5404,6 +5404,53 @@ class Generator final {
             if(auto item=values.find(name);item!=values.end())setup+="value.palette."+field+" = lvui::native::slider_color("+color_expression(item->second->value,item->second->position,initial)+"); ";
         return "([&] { lvui::SliderConfiguration value; "+setup+"return value; }())";
     }
+    // Compile only explicit, reactive control values; the generated iiGUI
+    // component owns geometry, input, accessibility and its widget lifetime.
+    std::string owned_color_range_options(const Inputs& values,bool initial,SourcePosition position)const {
+        const auto dynamic=[&](std::string_view name) {auto it=values.find(name);return it!=values.end()&&native_expression(it->second->value);};
+        const auto number=[&](std::string_view name,double fallback,double lo,double hi) {
+            auto it=values.find(name);if (it==values.end()) return decimal(fallback);
+            if (dynamic(name)) return "lvui::native::number(lvui::native::widget_value<ii::gui::WidgetColor>("+
+                expression_code(it->second->value,it->second->position,initial)+"))";
+            return decimal(numeric(values,name,fallback,lo,hi));
+        };
+        if (!dynamic("outerStart")&&!dynamic("innerStart")&&!dynamic("innerEnd")&&!dynamic("outerEnd")) {
+            const auto a=numeric(values,"outerStart",-60,-180,180),b=numeric(values,"innerStart",-30,-180,180),
+                       c=numeric(values,"innerEnd",30,-180,180),d=numeric(values,"outerEnd",60,-180,180);
+            if (a>b || b>c || c>d) error(position,"ColorRangeSlider boundaries must be ordered");
+        }
+        if (!dynamic("center") && numeric(values,"center",0,0,360)>=360)
+            error(position,"ColorRangeSlider center must be less than 360");
+        std::string setup="value.marker = "+color_literal(token_color("--lvui-theme-colors-text-title-header-color"))+"; ";
+        setup+="{ const auto accent = "+accent_style(0,initial)+"; value.focus = {accent.red, accent.green, accent.blue, accent.alpha}; } ";
+        setup+="value.track = "+color_literal(token_color("--lvui-theme-colors-panel-surface-solid"))+"; ";
+        const auto space=token_number("--lvui-theme-metrics-space-8",0,8192);
+        const auto marker=token_number("--lvui-theme-metrics-size-2",1,32);
+        const auto height=token_number("--lvui-theme-metrics-size-22",18,8192);
+        if (space<1 || height-2*marker<space ||
+            (!dynamic("width") && numeric(values,"width",320,24,8192)<=2*space) ||
+            (!dynamic("height") && numeric(values,"height",height,18,8192)<height-2*marker))
+            error(position,"ColorRangeSlider tokens and dimensions do not contain its track and markers");
+        setup+="value.inset = "+decimal(space)+"; value.track_height = "+decimal(space)+
+            "; value.marker_width = "+decimal(marker)+"; value.inner_height = "+decimal(height-2*marker)+"; ";
+        for (const auto& [name,field,initial_value,lo,hi]:{
+             std::tuple{"center","center",0.0,0.0,360.0},std::tuple{"outerStart","outer_start",-60.0,-180.0,180.0},
+             std::tuple{"innerStart","inner_start",-30.0,-180.0,180.0},std::tuple{"innerEnd","inner_end",30.0,-180.0,180.0},
+             std::tuple{"outerEnd","outer_end",60.0,-180.0,180.0},std::tuple{"height","height",height,18.0,8192.0}})
+            setup+="value."+std::string(field)+" = "+number(name,initial_value,lo,hi)+"; ";
+        if (values.contains("width")) setup+="value.width = "+number("width",320,24,8192)+"; ";
+        if (auto it=values.find("source");it!=values.end()) {
+            if (!dynamic("source")) error(it->second->position,"ColorRangeSlider source requires an immutable native image from a C++ backend");
+            setup+="value.spectrum = lvui::native::widget_value<ii::gui::WidgetColor>("+
+                expression_code(it->second->value,it->second->position,initial)+"); ";
+        }
+        if (auto it=values.find("enabled");it!=values.end())
+            setup+="value.enabled = "+(dynamic("enabled") ? "lvui::native::truth("+expression_code(it->second->value,it->second->position,initial)+")" : boolean(values,"enabled",true))+"; ";
+        if (auto it=values.find("accessibilityName");it!=values.end())
+            setup+="value.accessibility_name = "+(dynamic("accessibilityName") ? "lvui::native::text("+expression_code(it->second->value,it->second->position,initial)+")" : literal(text(values,"accessibilityName")))+"; ";
+        return "([&] { ii::gui::ColorRangeConfiguration value; "+setup+"return value; }())";
+    }
+
     void validate_owned_tooltip(const Inputs& values,const View& view)const {
         if(values.contains("text")&&!view.children.empty())error(view.position,"Use Tooltip text or inline content, not both");
         if(auto item=values.find("motion");item!=values.end()&&!native_expression(item->second->value))
@@ -6640,6 +6687,7 @@ class Generator final {
         else if((kind=="TextEditor")) values=inputs(view,{"id","text","placeholder","enabled","readOnly","width","height","minimumHeight","onEdited","onSubmit","onContentHeightChanged","onWrappingFallbackChanged","wrapEnabled","accessibilityName","fontFamily","fontSize","fontWeight","lineHeight","horizontalPadding","verticalPadding"});
         else if((kind=="SearchField")) values=inputs(view,{"id","text","placeholder","enabled","readOnly","width","surface","clearButtonVisible","accessibilityName","clearAccessibilityName","onEdited","onSubmit"});
         else if((kind=="Slider")) values=inputs(view,{"id","from","to","value","stepSize","width","enabled","active","type","showTicks","tickCount","segmentCount","showSymbol","symbolName","showMinMax","showLabels","showEndpointIcons","minimumLabel","maximumLabel","minimumIconName","maximumIconName","rightToLeft","size","thumbDiameter","trackHeight","rangeInset","height","accessibilityName","trackColor","fillColor","inactiveFillColor","thumbColor","focusColor","labelColor","onMoved"});
+        else if((kind=="ColorRangeSlider")) values=inputs(view,{"id","center","outerStart","innerStart","innerEnd","outerEnd","source","width","height","enabled","accessibilityName","onCenterChanged","onOuterStartChanged","onInnerStartChanged","onInnerEndChanged","onOuterEndChanged"});
         else if(kind=="ProgressBar") values=inputs(view,{"id","minimumValue","maximumValue","endValue","startValue","currentValue","stateModel","minimumValueStateKey","maximumValueStateKey","startValueStateKey","currentValueStateKey","size","shapeStyle","width","height","largeHeight","regularHeight","cornerRadius","trackColor","fillColor","motionEnabled","motion","displayedStart","displayedProgress"});
         else if((color_surface)) values=inputs(view,{"id","model","modelRevision","field","width","height","markerDiameter","enabled","accessibilityName","onColorEdited"});
         else if((color_picker)) values=inputs(view,{"id","type","model","modelRevision","width","padding","enabled","showRecentColors","showActions","rememberOnAccept","recentColors","applyText","cancelText","accessibilityName","onColorEdited","onAccepted","onCanceled","onEyedropperRequested"});
@@ -6906,6 +6954,9 @@ class Generator final {
             owned_search_field_runtime=true;native_runtime=true;needs_parent_scope=true;
         } else if((kind=="Slider")) {
             owned_slider_runtime=true;native_runtime=true;needs_parent_scope=true;
+        } else if((kind=="ColorRangeSlider")) {
+            if (!view.children.empty()) error(view.position,"ColorRangeSlider does not accept child views");
+            owned_color_range_runtime=true;native_runtime=true;needs_parent_scope=true;
         } else if((hierarchy_item)){
             owned_hierarchy_item_runtime=true;native_runtime=true;needs_parent_scope=true;
         } else if((hierarchy_list)){
@@ -7561,6 +7612,29 @@ class Generator final {
                     "            { auto binding = native_bindings->bind(["+derived+"]([[maybe_unused]] lvui::native::ReadContext& context) { return context.read(*"+derived+"); }, [component = *"+native+"](const lvui::SliderConfiguration& value) { return component.set_options(value); });\n"
                     "              if (!binding) return std::unexpected(binding.error()); }\n";
             }else body+="            auto "+native+" = lvui::native::SliderViewBinding<ii::gui::BasicSlider,ii::gui::BasicNativeSlider,ii::gui::CachedSvgDecoder>::create(widgets, "+args+", "+owned_slider_options(values,true,view.position)+", "+callbacks+");\n"
+                       "            if (!"+native+") return std::unexpected("+native+".error());\n"
+                       "            auto "+variable+" = ii::core::Result<ii::gui::Widget>{"+native+"->root()};\n";
+        }
+        else if((kind=="ColorRangeSlider")){
+            const auto native="color_range_"+variable,derived="color_range_inputs_"+variable;
+            const bool dynamic=!active_window_accent.empty()||std::ranges::any_of(values,[&](const auto& pair) {
+                return pair.first!="visible"&&pair.first!="opacity"&&pair.first!="flex"&&!pair.first.starts_with("on")&&native_expression(pair.second->value);
+            });
+            const auto callbacks="ii::gui::ColorRangeCallbacks{.center_changed = "+action(values,"onCenterChanged","double value")+
+                ", .outer_start_changed = "+action(values,"onOuterStartChanged","double value")+
+                ", .inner_start_changed = "+action(values,"onInnerStartChanged","double value")+
+                ", .inner_end_changed = "+action(values,"onInnerEndChanged","double value")+
+                ", .outer_end_changed = "+action(values,"onOuterEndChanged","double value")+"}";
+            if (dynamic) {
+                body+="            auto "+derived+"_result = native_bindings->derive([scope]([[maybe_unused]] lvui::native::ReadContext& context) { return "+owned_color_range_options(values,false,view.position)+"; });\n"
+                    "            if (!"+derived+"_result) return std::unexpected("+derived+"_result.error());\n"
+                    "            auto "+derived+" = *"+derived+"_result;\n"
+                    "            auto "+native+" = ii::gui::NativeColorRange::create(widgets, "+args+", "+derived+"->get(), "+callbacks+");\n"
+                    "            if (!"+native+") return std::unexpected("+native+".error());\n"
+                    "            auto "+variable+" = ii::core::Result<ii::gui::Widget>{"+native+"->root()};\n"
+                    "            { auto binding = native_bindings->bind(["+derived+"]([[maybe_unused]] lvui::native::ReadContext& context) { return context.read(*"+derived+"); }, [component = *"+native+"](const ii::gui::ColorRangeConfiguration& value) { return component.set_options(value); });\n"
+                    "              if (!binding) return std::unexpected(binding.error()); }\n";
+            } else body+="            auto "+native+" = ii::gui::NativeColorRange::create(widgets, "+args+", "+owned_color_range_options(values,true,view.position)+", "+callbacks+");\n"
                        "            if (!"+native+") return std::unexpected("+native+".error());\n"
                        "            auto "+variable+" = ii::core::Result<ii::gui::Widget>{"+native+"->root()};\n";
         }
@@ -8588,6 +8662,7 @@ public:
         if (owned_slider_runtime) result += "#include <LVUI/NativeSlider.h>\n#include <iiGUI/NativeSliderView.h>\n#include <iiGUI/SvgImageCache.h>\n"
             "#if !defined(IIGUI_ACCESSIBILITY_VALUE_HANDLER_API) || IIGUI_ACCESSIBILITY_VALUE_HANDLER_API < 1\n"
             "#error \"LVUI Slider requires iiGUI accessible value support\"\n#endif\n";
+        if (owned_color_range_runtime) result += "#include <iiGUI/NativeColorRangeView.h>\n";
         if (owned_input_field_runtime) result += "#include <LVUI/NativeInputField.h>\n#include <iiGUI/NativeInputFieldView.h>\n";
         if (owned_text_editor_runtime) result += "#include <LVUI/NativeTextEditor.h>\n#include <iiGUI/NativeTextEditorView.h>\n#include <iiGUI/NativeInputFieldView.h>\n";
         if (owned_mobile_navigation_runtime) result += "#include <LVUI/NativeMobileNavigation.h>\n#include <iiGUI/NativeMobileNavigationView.h>\n#include <iiGUI/MobileNavigationModel.h>\n#include <iiGUI/MobileNavigationMotion.h>\n#include <iiGUI/NativeMaterialView.h>\n#include <iiGUI/SvgImageCache.h>\n";

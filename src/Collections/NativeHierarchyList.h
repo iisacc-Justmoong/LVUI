@@ -49,6 +49,8 @@ struct HierarchyListHostPolicy final {
     static void close_context(RowContext& context)noexcept{HierarchyRowContextPort::close(context);}
     template<class Kind>[[nodiscard]] static bool pointer_canceled(Kind value)noexcept{return lvui::native::pointer_canceled(value);}
 };
-template<template<class>class Host,class ItemModel,class Item,class Image,class Decoder,class Builder,class Viewport,class Drag>
+// Metadata-only hosts can inspect the Core policy independently of iiGUI.
+// An executable hierarchy host must explicitly provide both dependencies.
+template<template<class>class Host,class ItemModel,class Item,class Image,class Decoder,class Builder,class Viewport=void,class Drag=void>
 using HierarchyListBinding=Host<HierarchyListHostPolicy<ItemModel,Item,Image,Decoder,Builder,Viewport,Drag>>;
 } // namespace lvui::native

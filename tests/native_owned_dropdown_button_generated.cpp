@@ -1,6 +1,7 @@
 #include "NativeOwnedDropdownButton.generated.h"
 #include <iiGUI/WidgetState.h>
 #include <algorithm>
+#include <cmath>
 #include <memory>
 #include <stdexcept>
 #include <vector>
@@ -22,6 +23,16 @@ bool has_image(const ii::gui::CanvasFrame& frame,const std::shared_ptr<const ii:
     for(const auto& layer:frame.overlays)for(const auto& run:layer.images)if(run.image==image)return true;
     return false;
 }
+double linear(double value){return value<=.04045?value/12.92:std::pow((value+.055)/1.055,2.4);}
+bool has_surface_color(const ii::gui::CanvasFrame& frame,const ii::gui::Rect& bounds,lvui::StyleColor expected){
+    const auto matches=[&](const auto& panels){return std::ranges::any_of(panels,[&](const auto& panel){
+        const auto& color=panel.top;
+        return panel.bounds==bounds&&panel.stroke_width==0&&std::abs(color.red-linear(expected.red))<1e-5&&
+            std::abs(color.green-linear(expected.green))<1e-5&&std::abs(color.blue-linear(expected.blue))<1e-5;
+    });};
+    if(matches(frame.panels))return true;
+    return std::ranges::any_of(frame.overlays,[&](const auto& layer){return matches(layer.panels);});
+}
 }
 int main(){
     using View=lvui_generated::NativeOwnedDropdownButton;using namespace ii::gui;
@@ -31,8 +42,13 @@ int main(){
     good(host.set_content([&](auto& builder){return View::build(builder,{},[&](auto& value){value.backend_0.icon.set(image);},&scope);}));
     auto frame=take(tree->drawing_snapshot({400,220}));auto drop=find(tree,"/drop"),label=find(tree,"/label"),icon=find(tree,"/icon"),contained=find(tree,"/contained");
     require(take(drop.snapshot()).bounds.width==100&&take(icon.snapshot()).accessibility_name=="Menu"&&
-        !has_fill(frame,take(contained.snapshot()).bounds),"Generated Dropdown defaults or segmented tone changed");
+        !has_fill(frame,take(contained.snapshot()).bounds)&&
+        has_surface_color(frame,take(label.snapshot()).bounds,lvui::figma_defaults::panel_surface_solid),
+        "Generated Dropdown defaults, Figma surface or segmented tone changed");
     auto b=take(drop.snapshot()).bounds;good(tree->input({.kind=WidgetInputKind::pointer_down,.x=b.x+5,.y=b.y+5}));
+    frame=take(tree->drawing_snapshot({400,220}));
+    require(has_surface_color(frame,b,lvui::figma_defaults::accent_blue_selected),
+        "Generated default dropdown did not use the Figma pressed surface");
     good(tree->input({.kind=WidgetInputKind::pointer_up,.x=b.x+5,.y=b.y+5}));
     require(scope->backend_0.clicks==1&&scope->backend_0.presses==1&&scope->backend_0.releases==1,"Generated Dropdown callbacks failed");
     require(scope->backend_0.events==std::vector<std::string>{"pressed","released","method","after","last","clicked"},

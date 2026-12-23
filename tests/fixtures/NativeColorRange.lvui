@@ -1,0 +1,8 @@
+import vm NativeColorRangeModel
+Window {
+    ColorRangeSlider(id: "range", center: vm.center, outerStart: vm.outer_start, innerStart: vm.inner_start,
+                     innerEnd: vm.inner_end, outerEnd: vm.outer_end, source: vm.spectrum, width: 320, height: 22,
+                     enabled: vm.enabled, onCenterChanged: vm.center_changed, onOuterStartChanged: vm.outer_start_changed,
+                     onInnerStartChanged: vm.inner_start_changed, onInnerEndChanged: vm.inner_end_changed,
+                     onOuterEndChanged: vm.outer_end_changed)
+}

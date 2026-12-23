@@ -3,6 +3,7 @@
 #include <iiGUI/SvgImageCache.h>
 #include <iiGUI/WidgetState.h>
 #include <algorithm>
+#include <cmath>
 #include <memory>
 #include <optional>
 #include <stdexcept>
@@ -42,12 +43,33 @@ bool has_image(const ii::gui::CanvasFrame& frame,const std::shared_ptr<const ii:
     for(const auto& layer:frame.overlays)for(const auto& run:layer.images)if(run.image==image)return true;
     return false;
 }
+bool has_image_at(const ii::gui::CanvasFrame& frame,const std::shared_ptr<const ii::gui::RasterImage>& image,
+                  const ii::gui::Rect& bounds,const std::optional<ii::gui::Color>& tint={}){
+    const auto matches=[&](const auto& images){return std::ranges::any_of(images,[&](const auto& run){
+        return run.image==image&&run.bounds==bounds&&run.tint==tint;
+    });};
+    if(matches(frame.images))return true;
+    return std::ranges::any_of(frame.overlays,[&](const auto& layer){return matches(layer.images);});
+}
+bool has_focus_outline(const ii::gui::CanvasFrame& frame,const ii::gui::Rect& bounds){
+    const auto matches=[&](const auto& panels){return std::ranges::any_of(panels,[&](const auto& panel){
+        return panel.stroke_width==1.5f&&panel.bounds.x==bounds.x-3&&panel.bounds.y==bounds.y-3&&
+            panel.bounds.width==bounds.width+6&&panel.bounds.height==bounds.height+6&&panel.radius==11;
+    });};
+    if(matches(frame.panels))return true;
+    return std::ranges::any_of(frame.overlays,[&](const auto& layer){return matches(layer.panels);});
+}
+ii::gui::Color linear(lvui::StyleColor value){
+    const auto channel=[](double x){return float(x<=.04045?x/12.92:std::pow((x+.055)/1.055,2.4));};
+    return {channel(value.red),channel(value.green),channel(value.blue),float(value.alpha)};
+}
 }
 int main(){
     using namespace ii::gui;
     auto tree=std::make_shared<detail::WidgetState>([](ii::runtime::Task task){task();});
     auto host=take(tree->content_host({},"host",{350,150}));std::optional<lvui::native::NativeDropdownButton> dropdown,icon;
-    lvui::native::DropdownInput value;value.configuration.text="Open";std::vector<std::string> events;bool reenter=false;
+    lvui::native::DropdownInput value;value.configuration.text="Open";
+    std::vector<std::string> events;bool reenter=false;
     lvui::native::NativeDropdownCallbacks callbacks{.clicked=[&]{events.push_back("click");},.pressed=[&]{events.push_back("press");},
         .released=[&]{events.push_back("release");},.canceled=[&]{events.push_back("cancel");
             if(reenter){reenter=false;auto newer=value;newer.configuration.text="Reentered";good(dropdown->set_options(newer));}}};
@@ -58,14 +80,31 @@ int main(){
         auto second=lvui::native::NativeDropdownButton::create(builder,*root,"icon",icon_value);if(!second)return std::unexpected(second.error());icon=*second;return {};
     }));
     auto frame=take(tree->drawing_snapshot({350,150}));auto snap=take(dropdown->root().snapshot());auto b=snap.bounds;
-    require(snap.accessibility_name=="Open"&&has_text(frame,"Open")&&has_text(frame,"⌄")&&take(icon->root().snapshot()).bounds.width==40,
-        "Dropdown appearance, default icon extent or accessibility changed");
+    lvui::native::NativeIconCache<ii::gui::CachedSvgDecoder> assets;
+    auto indicator=take(assets.resolve("generalchevronDown",{},18));
+    auto folder=take(assets.resolve("projectStructure",{},18));
+    const auto icon_bounds=take(icon->root().snapshot()).bounds;
+    require(snap.accessibility_name=="Open"&&has_text(frame,"Open")&&!has_text(frame,"⌄")&&icon_bounds.width==40&&
+        has_image_at(frame,indicator,{b.x+b.width-20,b.y+2,18,18})&&
+        has_image_at(frame,folder,{icon_bounds.x+4,icon_bounds.y+2,18,18}),
+        "Dropdown did not paint the Figma disclosure and default icon assets");
+    auto borderless=value;borderless.configuration.tone=lvui::ButtonTone::borderless;
+    good(dropdown->set_options(borderless));frame=take(tree->drawing_snapshot({350,150}));
+    require(has_image_at(frame,indicator,{b.x+b.width-20,b.y+2,18,18},linear(value.configuration.palette.primary_hover)),
+        "Borderless dropdown disclosure lost its Figma accent color");
+    auto accent=value;accent.configuration.tone=lvui::ButtonTone::primary;
+    good(dropdown->set_options(accent));frame=take(tree->drawing_snapshot({350,150}));
+    require(has_image_at(frame,indicator,{b.x+b.width-20,b.y+2,18,18},linear(value.configuration.palette.text)),
+        "Accent dropdown disclosure lost its Figma content color");
+    good(dropdown->set_options(value));
     good(tree->input({.kind=WidgetInputKind::pointer_down,.x=b.x+5,.y=b.y+5}));
     good(tree->input({.kind=WidgetInputKind::pointer_up,.x=b.x+5,.y=b.y+5}));
     require(events==std::vector<std::string>({"press","release","click"}),"Dropdown pointer callback order changed");
     events.clear();good(dropdown->root().focus());good(tree->input({.kind=WidgetInputKind::key_down,.key=WidgetKey::enter}));
     good(tree->input({.kind=WidgetInputKind::key_up,.key=WidgetKey::enter}));
     require(events==std::vector<std::string>({"press","release","click"}),"Dropdown keyboard activation failed");
+    frame=take(tree->drawing_snapshot({350,150}));
+    require(has_focus_outline(frame,b),"Dropdown focus outline does not surround the Figma surface");
     events.clear();good(tree->input({.kind=WidgetInputKind::pointer_down,.x=b.x+5,.y=b.y+5}));
     auto disabling=value;disabling.configuration.enabled=false;reenter=true;good(dropdown->set_options(disabling));
     require(!reenter&&take(dropdown->options()).configuration.text=="Reentered"&&take(dropdown->options()).configuration.enabled&&

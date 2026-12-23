@@ -16,7 +16,7 @@ class FigmaComponentCatalogTests(unittest.TestCase):
     def test_snapshot_covers_all_observed_ui_pages_and_components(self):
         self.assertEqual(len(self.snapshot["pages"]), 23)
         components = [c for page in self.snapshot["pages"] for c in page["components"]]
-        self.assertEqual(len(components), 119)
+        self.assertEqual(len(components), 120)
         self.assertEqual(len({c["id"] for c in components}), len(components))
         self.assertTrue(self.snapshot["source"].startswith("https://www.figma.com/design/0GkItQYSNIR0lZ3iJhfJzc/"))
 

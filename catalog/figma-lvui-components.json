@@ -3176,6 +3176,25 @@
       "id": "852:1406",
       "components": [
         {
+          "id": "2087:6686",
+          "name": "Slider/Color Range",
+          "nodeType": "COMPONENT_SET",
+          "defaultVariantId": "2087:6653",
+          "properties": {
+            "State": {
+              "type": "VARIANT",
+              "defaultValue": "Idle",
+              "variantOptions": [
+                "Idle",
+                "Hover",
+                "Pressed",
+                "Focus",
+                "Disabled"
+              ]
+            }
+          }
+        },
+        {
           "id": "879:6541",
           "name": "Slider/Default",
           "nodeType": "COMPONENT_SET",
