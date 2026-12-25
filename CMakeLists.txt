@@ -1720,7 +1720,7 @@ if(BUILD_TESTING AND LVUI_BUILD_COMPILER_TOOLS)
     if(LVUI_BUILD_RUNTIME)
         add_executable(LVUINativeWorkTests tests/native_work.cpp)
         target_link_libraries(LVUINativeWorkTests PRIVATE LVUI::Runtime)
-        foreach(_case queued active delivery errors bounds routing parallel reentrant)
+        foreach(_case queued active delivery errors bounds routing parallel reentrant release)
             add_test(NAME LVUI.NativeWork.${_case} COMMAND LVUINativeWorkTests ${_case})
             set_tests_properties(LVUI.NativeWork.${_case} PROPERTIES TIMEOUT 20)
         endforeach()
@@ -1974,6 +1974,18 @@ if(BUILD_TESTING AND LVUI_BUILD_COMPILER_TOOLS)
                     "${_native_multi_window_generated}" "${_native_window_close_generated}" "${_native_foreground_generated}" "${LVUI_IIGUI_SOURCE_DIR}/src/Platform/HostWayland.cpp" "${_wayland_caps}"
                     "${LVUI_IIGUI_SOURCE_DIR}/tests/wayland_mocks/WaylandConnectionMock.cpp"
                     "${LVUI_IIGUI_SOURCE_DIR}/tests/wayland_mocks/WidgetSurfaceMock.cpp")
+                # attach_application constructs Host inside iiGUI. Compile
+                # that factory alongside the mock so Darwin cannot construct
+                # a Cocoa implementation and then dispatch Wayland methods
+                # against its incompatible private layout.
+                target_sources(LVUIWaylandMockApplicationTests PRIVATE
+                    "${LVUI_IIGUI_SOURCE_DIR}/src/Core/Application.cpp")
+                # Build the same native factory as iiGUI's Wayland harness.
+                # The shared library hides that internal symbol on Apple.
+                set(_wayland_surface_factory "${LVUI_IIGUI_SOURCE_DIR}/src/Widgets/WidgetSurfaceNative.cpp")
+                if(EXISTS "${_wayland_surface_factory}")
+                    target_sources(LVUIWaylandMockApplicationTests PRIVATE "${_wayland_surface_factory}")
+                endif()
                 # Newer iiGUI mock hosts share the explicit display-information
                 # fallback; older source packages do not contain this file.
                 set(_wayland_display_fallback "${LVUI_IIGUI_SOURCE_DIR}/src/Platform/WaylandDisplayUnavailable.cpp")

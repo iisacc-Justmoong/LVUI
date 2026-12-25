@@ -78,7 +78,15 @@ int main(){
     tiny.poll({8,1s});check(delivered==42,"A retried event was not delivered");
     good(bounded->retire(waiting));check(take(bounded->close())&&bool(queued.close()),"Bounded query fixture did not retire");
 
-    EventLoop errors(8);auto observed=take(QueryConnections::create(errors));
+    EventLoop dropping(8);
+    auto registry=take(QueryConnections::create(dropping));
+    Feed events([](int,int value){return std::optional<int>(value);});
+    int seen=0;
+    auto abandoned=take(registry->connect(owner,events,0,[&](const int&){++seen;registry.reset();}));
+    abandoned->activate();
+    (void)events.publish(1);(void)events.publish(2);dropping.poll({8,1s});
+    check(seen==1&&!abandoned->stats()&&bool(events.close()),"Release during delivery left an active query");
+    EventLoop errors(8,CallbackFailurePolicy::propagate);auto observed=take(QueryConnections::create(errors));
     Feed throwing([](int,int value){return std::optional<int>(value);});auto receiver=std::make_shared<int>(5);int recovered=0;
     auto failure=take(observed->connect(receiver,throwing,0,[&](const int& value){
         if(value==1)throw std::runtime_error("receiver failed");recovered=value;

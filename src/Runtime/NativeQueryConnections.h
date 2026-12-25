@@ -25,6 +25,7 @@ struct Record final {
     bool retiring=false;
     std::weak_ptr<QueryConnections> owner;
     std::function<void()> retire;
+    std::function<void()> release;
     std::function<ii::runtime::ThreadResult()> finish;
     std::function<QueryConnectionStatus()> status;
     std::function<ii::runtime::Submission()> resume;
@@ -41,12 +42,23 @@ public:
         try{
             if(!capacity||capacity>65536)return ii::core::fail(ii::core::ErrorCode::invalid_argument,"Invalid query connection capacity");
             auto value=std::shared_ptr<QueryConnections>(new QueryConnections(loop,capacity));
-            auto signal=value->sender_.on_signal([weak=std::weak_ptr(value)]{if(auto owner=weak.lock())(void)owner->collect(true);});
+            // A pending retry is owned by its reserved loop slot. Cancelling
+            // the slot or stopping the loop must break the retention chain.
+            auto retry=std::make_shared<Retry>();
+            value->retry_=retry;
+            auto signal=value->sender_.on_signal([weak=std::weak_ptr(value),retry]{
+                if(auto owner=weak.lock())(void)owner->collect(true);
+            });
             if(!signal)return ii::core::fail(signal.error==ii::runtime::SubmitError::full?ii::core::ErrorCode::full:ii::core::ErrorCode::closed,"Query cleanup reservation was rejected");
             value->signal_=signal.token;return value;
         }catch(...){return ii::core::fail(ii::core::ErrorCode::failed,"Query connection owner creation failed",std::current_exception());}
     }
-    ~QueryConnections(){if(!records_.empty())std::terminate();(void)signal_.cancel();}
+    ~QueryConnections(){
+        // A final handle may disappear inside a receiver. The in-flight
+        // callback pins its receiver and Core retires active work in place.
+        (void)signal_.cancel();
+        for(auto& record:records_)record->release();
+    }
     QueryConnections(const QueryConnections&)=delete;
     QueryConnections& operator=(const QueryConnections&)=delete;
 
@@ -71,6 +83,7 @@ public:
     // Returns false while a producer, callback, or its captures still retire.
     [[nodiscard]] ii::core::Result<bool> close(){
         if(auto checked=check();!checked)return std::unexpected(checked.error());
+        const auto pin=shared_from_this();
         accepting_=false;
         auto current=records_;
         for(auto& record:current)if(!record->retiring){record->retiring=true;record->retire();}
@@ -112,6 +125,7 @@ private:
     [[nodiscard]] ii::core::Result<void> collect(bool retry){
         if(auto checked=check();!checked)return checked;
         if(collecting_)return {};
+        const auto pin=shared_from_this();
         collecting_=true;struct Guard final{bool& value;~Guard(){value=false;}}guard{collecting_};
         for(std::size_t index=0;index<records_.size();){
             auto record=records_[index];if(!record->retiring){++index;continue;}
@@ -126,12 +140,15 @@ private:
             ++index;
         }
         if(retiring()){
-            keep_alive_=shared_from_this();
+            auto continuation=retry_.lock();
+            if(continuation)continuation->pending=pin;
             const auto delay=retry?std::chrono::milliseconds(1):std::chrono::milliseconds(0);
-            if(!sender_.signal(signal_,ii::runtime::Clock::now()+delay))
+            if(!continuation||!sender_.signal(signal_,ii::runtime::Clock::now()+delay)){
+                if(continuation)continuation->pending.reset();
                 return ii::core::fail(ii::core::ErrorCode::closed,"Query retirement requires a live UI event loop");
+            }
         }else{
-            keep_alive_.reset();
+            if(auto continuation=retry_.lock())continuation->pending.reset();
             if(!accepting_)(void)signal_.cancel();
         }
         return {};
@@ -142,7 +159,8 @@ private:
     const std::thread::id owner_=std::this_thread::get_id();
     const std::size_t capacity_;
     std::vector<std::shared_ptr<query_connection_detail::Record>> records_;
-    std::shared_ptr<QueryConnections> keep_alive_;
+    struct Retry final { std::shared_ptr<QueryConnections> pending; };
+    std::weak_ptr<Retry> retry_;
     bool accepting_=true,collecting_=false;
 };
 
@@ -206,6 +224,14 @@ auto QueryConnections::connect(const std::shared_ptr<Owner>& owner,Stream& strea
         auto record=std::make_shared<query_connection_detail::Record>();
         record->owner=weak_from_this();
         record->retire=[state]{state->active=false;state->retired=true;state->retiring_owner=state->owner.lock();};
+        record->release=[state]{
+            state->active=false;state->retired=true;
+            if(state->subscription){
+                if constexpr(requires{state->subscription->retire();})state->subscription->retire();
+                state->subscription.reset();
+            }
+            state->callback={};state->retiring_owner.reset();
+        };
         record->finish=[state]()->ii::runtime::ThreadResult{
             if(state->subscription){auto result=state->subscription->try_close();if(!result)return result;state->subscription.reset();}
             state->callback={};state->retiring_owner.reset();return {};
@@ -220,7 +246,8 @@ auto QueryConnections::connect(const std::shared_ptr<Owner>& owner,Stream& strea
             bool committed=false;
             ~Rollback(){if(!committed)std::erase(records,record);}
         } rollback{records_,record};
-        auto receiver=stream.subscribe_on(sender_,std::move(selection),[weak=std::weak_ptr(state)](typename Stream::Event event){
+        auto receiver=stream.subscribe_on(sender_,std::move(selection),[weak=std::weak_ptr(state),registry=weak_from_this()](typename Stream::Event event){
+            auto pin=registry.lock();if(!pin)return;
             auto state=weak.lock();if(!state||!state->active||state->retired)return;
             if(state->thread!=std::this_thread::get_id())throw std::logic_error("Query event was dispatched outside its UI thread");
             auto owner=state->owner.lock();if(!owner||!state->subscription||event.revision!=state->subscription->stats().revision)return;

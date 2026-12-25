@@ -27,6 +27,19 @@ struct Fixture final {
     Fixture(){Owner::wrong_destruction=false;activation.attach(owner,[&]{++changes;});}
     ~Fixture(){(void)runtime.join();}
 };
+void release_runtime(){
+    Runtime workers{{.workers=1,.capacity=8}};EventLoop ui(8);
+    auto runtime=std::make_unique<WorkRuntime>(workers,ui.sender());
+    auto activation=runtime->factories().activate();
+    auto scope=activation.get<WorkGroup>()->scope("release");
+    auto owner=std::make_shared<Owner>();std::weak_ptr<Owner> weak=owner;
+    int calls=0;activation.attach(owner,[&]{++calls;});
+    check(bool(scope->deliver([&]{++calls;runtime.reset();owner.reset();})), "Delivery not admitted");
+    check(bool(scope->deliver([&]{++calls;})), "Pending delivery not admitted");
+    ui.poll({8,1s});ui.request_stop();
+    check(calls==1&&scope->closing()&&weak.expired(),"Runtime release retained the receiver or ran a late callback");
+    check(!Owner::wrong_destruction,"Receiver was released outside the UI thread");
+}
 void queued(){
     Fixture f;Gate unrelated;check(bool(f.workers.post([&]{unrelated.enter();})),"Blocker rejected");unrelated.wait();
     auto resource=std::make_shared<int>(1);std::weak_ptr<int> capture=resource;bool ran=false;
@@ -105,6 +118,6 @@ void reentrant(){
 }
 }
 int main(int argc,char** argv){try{const std::string name=argc>1?argv[1]:"queued";
-    if(name=="queued")queued();else if(name=="active")active();else if(name=="delivery")delivery();else if(name=="errors")errors();else if(name=="bounds")bounds();else if(name=="routing")routing();else if(name=="parallel")parallel();else if(name=="reentrant")reentrant();else throw std::runtime_error("Unknown native work test");
+    if(name=="release")release_runtime();else if(name=="queued")queued();else if(name=="active")active();else if(name=="delivery")delivery();else if(name=="errors")errors();else if(name=="bounds")bounds();else if(name=="routing")routing();else if(name=="parallel")parallel();else if(name=="reentrant")reentrant();else throw std::runtime_error("Unknown native work test");
     std::cout<<"Native activation work "<<name<<" passed\n";
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}

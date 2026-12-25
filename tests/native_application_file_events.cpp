@@ -1,5 +1,6 @@
 #include <LVUI/ApplicationFileEvents.h>
 #include <stdexcept>
+#include <memory>
 #include <string>
 #include <thread>
 #include <vector>
@@ -35,9 +36,44 @@ void ordered_and_reentrant() {
           "A retired event owner accepted a new terminal error");
 }
 
+// Failure belongs to one request. A rejected submit cannot revoke an
+// accepted batch, and a throwing consumer cannot stop subsequent batches.
+void isolated_files() {
+    std::vector<std::string> calls;
+    Events events([&](const auto& files) -> Result<void> {
+        calls.push_back(files.front());
+        if (files.front() == "/throws") throw std::runtime_error("bad preview");
+        if (files.front() == "/missing") return ii::core::fail(ErrorCode::not_found, "missing");
+        return {};
+    });
+    good(events.submit({"/before"}));
+    check(!events.submit({""}) && events.pending(), "Invalid path erased earlier events");
+    good(events.submit({"/throws"}));
+    good(events.submit({"/missing"}));
+    good(events.submit({"/after"}));
+    auto first = events.drain();
+    check(!first && first.error().cause && calls == Events::Files({"/before","/throws","/missing","/after"}),
+          "One failed file stopped the FIFO or lost its diagnostic");
+    good(events.outcome());
+    for (std::size_t n=0; n<Events::maximum_batches; ++n) good(events.submit({"/ok"}));
+    check(!events.submit({"/overflow"}), "Overflow admitted");
+    good(events.drain());
+    check(calls.size() == Events::maximum_batches + 4, "Overflow erased an accepted path");
+    good(events.submit({"/later"})); good(events.drain());
+    check(calls.back() == "/later", "Failure latched across requests");
+    std::unique_ptr<Events> released;
+    int deliveries = 0;
+    released = std::make_unique<Events>([&](const auto&) -> Result<void> {
+        ++deliveries; released.reset(); return {};
+    });
+    good(released->submit({"/one"})); good(released->submit({"/never"}));
+    good(released->drain());
+    check(!released && deliveries == 1, "Released owner received another file");
+}
+
 void invalid_and_bounded() {
     auto reject = [](Events::Files input) {
-        Events events([](const auto&) -> Result<void> { return {}; });
+        Events events([](const auto&) -> Result<void> { return {}; }, Events::FailurePolicy::stop);
         auto failure = events.submit(std::move(input));
         check(!failure && failure.error().code == ErrorCode::invalid_argument && !events.outcome() && !events.submit({"/later"}),
               "An invalid file request did not close admission");
@@ -48,12 +84,12 @@ void invalid_and_bounded() {
     reject({std::string("\xff", 1)});
     reject({std::string(Events::maximum_path_bytes + 1, 'a')});
     reject(Events::Files(Events::maximum_files_per_batch + 1, "x"));
-    Events batches([](const auto&) -> Result<void> { return {}; });
+    Events batches([](const auto&) -> Result<void> { return {}; }, Events::FailurePolicy::stop);
     for (std::size_t i = 0; i < Events::maximum_batches; ++i) good(batches.submit({"x"}));
     auto overflow = batches.submit({"y"});
     check(!overflow && overflow.error().code == ErrorCode::full && !batches.pending(), "The file batch limit lost its failure");
     good(batches.close());
-    Events bytes([](const auto&) -> Result<void> { return {}; });
+    Events bytes([](const auto&) -> Result<void> { return {}; }, Events::FailurePolicy::stop);
     for (std::size_t i = 0; i < Events::maximum_queued_bytes / Events::maximum_path_bytes; ++i)
         good(bytes.submit({std::string(Events::maximum_path_bytes, 'a')}));
     overflow = bytes.submit({"x"});
@@ -71,7 +107,7 @@ void errors_threads_and_reentry() {
     check(!limited && limited.error().code == ErrorCode::full && count == static_cast<int>(Events::maximum_batches),
           "An endlessly reentrant callback was not bounded");
     good(loop.close());
-    Events throws([](const auto&) -> Result<void> { throw std::runtime_error("file failure"); });
+    Events throws([](const auto&) -> Result<void> { throw std::runtime_error("file failure"); }, Events::FailurePolicy::stop);
     good(throws.submit({"/file"}));
     auto failed = throws.drain();
     check(!failed && failed.error().cause && !throws.outcome(), "A file callback exception was lost");
@@ -102,7 +138,7 @@ void cancellation_never_destroys_the_active_callback() {
     Events fails_after_cancel([&](const auto&) -> Result<void> {
         good(failing_owner->cancel());
         throw std::runtime_error("active callback failure");
-    });
+    }, Events::FailurePolicy::stop);
     failing_owner = &fails_after_cancel;
     good(fails_after_cancel.submit({"/file"}));
     auto failure = fails_after_cancel.drain();
@@ -111,4 +147,4 @@ void cancellation_never_destroys_the_active_callback() {
     good(fails_after_cancel.close());
 }
 } // namespace
-int main() { ordered_and_reentrant(); invalid_and_bounded(); errors_threads_and_reentry(); cancellation_never_destroys_the_active_callback(); }
+int main() { isolated_files(); ordered_and_reentrant(); invalid_and_bounded(); errors_threads_and_reentry(); cancellation_never_destroys_the_active_callback(); }

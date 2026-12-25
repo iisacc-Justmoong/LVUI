@@ -16,6 +16,17 @@ struct State final:std::enable_shared_from_this<State> {
         if(!options.maximum_scopes||options.maximum_scopes>65536||options.retirement_interval<=Clock::duration::zero())throw std::invalid_argument("Invalid activation work bounds");
         scopes.reserve(options.maximum_scopes);retiring.reserve(options.maximum_scopes);shutdown_owners.reserve(options.maximum_scopes);
     }
+    // A cancelled timer has no UI continuation. Disarm scopes and break
+    // their receiver links. Active work has its own receiver pin.
+    ~State(){
+        for(const auto& weak:scopes)if(auto context=weak.lock()){
+            context->closed_=true;
+            context->stop_.request_stop();
+            context->work_.request_close();
+            context->deliveries_.request_close();
+            context->retiring_owner_.reset();
+        }
+    }
     void check()const{if(owner!=std::this_thread::get_id())throw std::logic_error("WorkRuntime requires its owner UI thread");}
     std::shared_ptr<WorkScope> create(){
         check();if(!accepting)throw std::logic_error("WorkRuntime closed");
@@ -25,7 +36,7 @@ struct State final:std::enable_shared_from_this<State> {
     }
     void schedule(){
         if(retiring.empty()||timer.pending())return;
-        try{auto pending=ui.after(options.retirement_interval,[weak=weak_from_this()]{if(auto state=weak.lock()){state->timer={};state->collect(false);}});
+        try{auto pending=ui.after(options.retirement_interval,[state=shared_from_this()]{state->timer={};state->collect(false);});
             dispatch=pending.error;timer=pending.token;
         }catch(...){dispatch=SubmitError::overloaded;}
     }
@@ -36,6 +47,17 @@ struct State final:std::enable_shared_from_this<State> {
             if(context->finish(wait))retiring.erase(retiring.begin()+std::ptrdiff_t(index));else ++index;
         }
         if(!wait)schedule();
+    }
+    // A destructor reached from a delivery must not wait on its own
+    // barrier. The bounded timer owns this state until quiescence.
+    void release(){
+        shutdown();
+        const bool delivering=std::ranges::any_of(retiring,[](const auto& scope){
+            return scope->deliveries_.is_current()||scope->work_.is_current();
+        });
+        collect(!delivering);
+        if(retiring.empty()){(void)timer.cancel();timer={};}
+        else schedule();
     }
     void shutdown(){
         check();if(!accepting)return;accepting=false;
@@ -75,7 +97,7 @@ void WorkScope::attach(std::weak_ptr<void> value,std::function<void()> changed){
 }
 void WorkScope::retire(std::shared_ptr<void> value){
     owner();if(closed_.exchange(true))return;
-    auto runtime=runtime_.lock();if(!runtime)throw std::logic_error("WorkRuntime must outlive its activation");
+    auto runtime=runtime_.lock();if(!runtime){stop_.request_stop();work_.request_close();deliveries_.request_close();return;}
     retiring_owner_=value;runtime->retiring.push_back(shared_from_this());
     stop_.request_stop();work_.request_close();deliveries_.request_close();runtime->schedule();
 }
@@ -88,7 +110,7 @@ Submission WorkScope::post(std::function<void(std::stop_token)> task,Priority pr
     owner();if(!task)return {{},SubmitError::invalid};
     auto runtime=runtime_.lock();auto owning=owner_.lock();
     if(!runtime||!runtime->accepting||!attached_||closed_||!owning)return {{},SubmitError::stopped};
-    return work_.post(queue_,[owning=std::move(owning),weak=weak_from_this(),task=std::move(task),stop=stop_.get_token()]{
+    return work_.sender().post(queue_,[owning=std::move(owning),weak=weak_from_this(),task=std::move(task),stop=stop_.get_token()]{
         try{task(stop);}catch(...){if(auto context=weak.lock()){context->failed(std::current_exception());(void)context->deliver([]{});}}
     },priority);
 }
@@ -97,9 +119,10 @@ Submission WorkScope::deliver(Task task,Priority priority){
     if(!attached_||closed_)return {{},SubmitError::stopped};
     auto runtime=runtime_.lock();if(!runtime||owner_.expired())return {{},SubmitError::stopped};
     auto ui=runtime->ui;
-    return deliveries_.post(ui,[receiver=owner_,weak=weak_from_this(),task=std::move(task)]{
+    return deliveries_.sender().post(ui,[receiver=owner_,weak=weak_from_this(),task=std::move(task)]{
         auto context=weak.lock();if(!context||context->closed_)return;
         try{context->owner();}catch(...){context->failed(std::current_exception());return;}
+        auto runtime=context->runtime_.lock();if(!runtime||!runtime->accepting)return;
         auto owning=receiver.lock();if(!owning)return;
         try{task();}catch(...){context->failed(std::current_exception());}
         try{if(!context->closed_&&context->changed_)context->changed_();}catch(...){context->failed(std::current_exception());}
@@ -118,7 +141,16 @@ bool WorkScope::finish(bool wait){
     retired_error={};retiring_owner_.reset();return true;
 }
 WorkRuntime::WorkRuntime(Runtime& workers,EventLoop::Sender ui,WorkOptions options):state_(std::make_shared<work_detail::State>(workers,std::move(ui),options)){}
-WorkRuntime::~WorkRuntime(){if(!join())std::terminate();}
+WorkRuntime::~WorkRuntime(){
+    auto state=state_;
+    try{
+        if(state->owner==std::this_thread::get_id())state->release();
+        else (void)state->ui.post([state]{state->release();});
+    }catch(...){
+        // State teardown still stops admission if a user-owned capture
+        // prevents normal retirement or the UI executor is unavailable.
+    }
+}
 BackendFactories WorkRuntime::factories(BackendFactories base)const{
     state_->check();return base.with_activation([weak=std::weak_ptr(state_)]{
         auto runtime=weak.lock();if(!runtime)throw std::logic_error("WorkRuntime expired");
@@ -129,11 +161,14 @@ BackendFactories WorkRuntime::factories(BackendFactories base)const{
 std::shared_ptr<WorkScope> WorkRuntime::scope(const BackendRequest& request){
     auto group=request.activation.get<WorkGroup>();if(!group)throw std::logic_error("Missing activation work group");return group->scope(request.binding);
 }
-void WorkRuntime::poll(){state_->check();(void)state_->timer.cancel();state_->timer={};state_->collect(false);}
-bool WorkRuntime::close(){state_->shutdown();poll();return state_->retiring.empty();}
+void WorkRuntime::poll(){auto state=state_;state->check();(void)state->timer.cancel();state->timer={};state->collect(false);}
+bool WorkRuntime::close(){
+    auto state=state_;state->shutdown();(void)state->timer.cancel();state->timer={};
+    state->collect(false);return state->retiring.empty();
+}
 ThreadResult WorkRuntime::join(){
-    state_->shutdown();(void)state_->timer.cancel();state_->timer={};state_->collect(true);
-    if(!state_->retiring.empty())return std::unexpected(ThreadError{ThreadErrorCode::would_block,{}});return {};
+    auto state=state_;state->shutdown();(void)state->timer.cancel();state->timer={};state->collect(true);
+    if(!state->retiring.empty())return std::unexpected(ThreadError{ThreadErrorCode::would_block,{}});return {};
 }
 WorkStats WorkRuntime::stats()const{
     state_->check();return {std::size_t(std::ranges::count_if(state_->scopes,[](const auto& scope){return !scope.expired();})),state_->retiring.size(),state_->dispatch};

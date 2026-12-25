@@ -278,6 +278,7 @@ void activity_lifecycle() {
     using Backend=NativeApplicationBackend;
     Backend::events.clear();
     auto owner=View::make_application_owner();
+    good(owner->set_event_failure_policy(View::ApplicationOwner::EventFailurePolicy::stop));
     auto too_early=owner->notify_activity(true);
     check(!too_early && too_early.error().code==ii::core::ErrorCode::closed,
           "An inactive application accepted an activity transition");
@@ -367,10 +368,41 @@ void activity_queue_limit() {
     tree->close();
 }
 
+// The owner may receive a failed open before readiness or between other
+// lifecycle transitions. Its next native delivery must still be observable.
+void recoverable_application_events() {
+    using Backend = NativeApplicationBackend;
+    Backend::events.clear(); Backend::file_events.clear();
+    auto owner=View::make_application_owner(); good(owner->activate());
+    auto tree=std::make_shared<ii::gui::detail::WidgetState>([](ii::runtime::Task task){task();});
+    auto host=take(tree->content_host({}, "isolated_events", {640,400}));
+    good(host.set_content([&](auto& widgets){return View::build_with_application(widgets,{},owner);}));
+    auto send=View::file_open_handler(owner);
+    Backend::fail_files=true;
+    send({"/early"}); good(owner->notify_ready());
+    send({"/failed"});
+    auto diagnostic=owner->take_event_failure();
+    check(diagnostic && diagnostic->cause && !owner->take_event_failure(), "Native file diagnostics missing or sticky");
+    Backend::fail_files=false;
+    send({"/ok"});
+    check(!Backend::file_events.empty() && Backend::file_events.back()==std::vector<std::string>{"/ok"},
+          "A file error stopped the generated application");
+    Backend::fail_active=true;
+    auto failed=owner->notify_activity(true);
+    Backend::fail_active=false;
+    check(!failed && failed.error().cause, "Missing activity diagnostic");
+    good(owner->notify_activity(false));
+    good(owner->notify_files({"/after-activity"}));
+    auto lease=take(owner->acquire_window());
+    std::thread worker([lease=std::move(lease)]() mutable {lease.reset();}); worker.join();
+    good(host.clear_content());good(owner->retire());tree->close();
+}
+
 void file_requests_follow_app_lifecycle() {
     using Backend = NativeApplicationBackend;
     Backend::events.clear(); Backend::file_events.clear();
     auto owner = View::make_application_owner();
+    good(owner->set_event_failure_policy(View::ApplicationOwner::EventFailurePolicy::stop));
     check(!owner->notify_files({"/too-early"}), "An inactive app accepted a file request");
     good(owner->activate());
     auto native_delivery = View::file_open_handler(owner);
@@ -430,7 +462,8 @@ void file_requests_are_discarded_after_failed_readiness() {
 void cross_event_reentry_is_bounded() {
     using Backend = NativeApplicationBackend;
     Backend::events.clear(); Backend::file_events.clear();
-    auto owner = View::make_application_owner(); good(owner->activate());
+    auto owner = View::make_application_owner();
+    good(owner->set_event_failure_policy(View::ApplicationOwner::EventFailurePolicy::stop)); good(owner->activate());
     auto tree = std::make_shared<ii::gui::detail::WidgetState>([](ii::runtime::Task task) { task(); });
     auto host = take(tree->content_host({}, "cross_event_limit", {640, 400}));
     good(host.set_content([&](auto& widgets) { return View::build_with_application(widgets, {}, owner); }));
@@ -452,6 +485,7 @@ void file_failure_reaches_core_application() {
     using Backend = NativeApplicationBackend;
     Backend::events.clear(); Backend::file_events.clear(); Backend::fail_files = true;
     auto owner = View::make_application_owner();
+    good(owner->set_event_failure_policy(View::ApplicationOwner::EventFailurePolicy::stop));
     auto tree = std::make_shared<ii::gui::detail::WidgetState>([](ii::runtime::Task task) { task(); });
     auto host = take(tree->content_host({}, "file_failure_app", {640, 400}));
     ii::runtime::Application app({}, {.workers={.workers=1}});
@@ -588,6 +622,7 @@ int main() {
     activity_lifecycle();
     activity_reentry_limit();
     activity_queue_limit();
+    recoverable_application_events();
     file_requests_follow_app_lifecycle();
     file_requests_are_discarded_after_failed_readiness();
     cross_event_reentry_is_bounded();
