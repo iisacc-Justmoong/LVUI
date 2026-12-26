@@ -714,7 +714,7 @@
       "document_id": "urn:iisacc:document:82ae05fea45a2d5d019c2958cc4ae9b29f1739634d07c312f47e7b58122c5d30",
       "source": "docs/NativeMenu.md",
       "agent_json": "docs/NativeMenu.agent.json",
-      "source_sha256": "0156f9b75ca9b7207a42a271f4708c035567cd9c058d08d8039a239a4d98ee39",
+      "source_sha256": "a9bb3168d4aaabac6344642977af6c56ca147b2aa865b78e798e8669768ec361",
       "role": "guide"
     },
     {
@@ -1155,7 +1155,7 @@
       "document_id": "urn:iisacc:document:ae652ed12ae79e695e5a291b0d6d7bfe00a38254ac5616a0c8951fe38ea1f3e8",
       "source": "docs/RuntimeContracts.md",
       "agent_json": "docs/RuntimeContracts.agent.json",
-      "source_sha256": "66816d68aa7efda53454939d1cc9bf94c61918dec11004fd172d51ad5c048c96",
+      "source_sha256": "c88e34f34e77527dcb352d89d0efa5b5befda581719cbc630666a9fb21ac45bf",
       "role": "reference"
     },
     {

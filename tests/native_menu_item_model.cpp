@@ -58,6 +58,21 @@ void shortcut_display(){
 }
 int main(){
     shortcut_display();
+    // The same host presents both variants. Switching back from selection must
+    // restore the parent surface without suppressing hover or press feedback.
+    DisplayModel row;
+    lvui::MenuItemConfiguration config;
+    for(bool expanded:{false,true}){
+        config.expanded=expanded;
+        config.state=lvui::MenuEntryState::selected;
+        require(row.set_configuration(config)&&row.visual({}).background==config.palette.selected,
+                "Selected MenuItem lost its fill");
+        config.state=lvui::MenuEntryState::normal;
+        require(row.set_configuration(config)&&row.visual({}).background.alpha==0&&
+                row.visual({.hovered=true}).background==config.palette.hover&&
+                row.visual({.pressed=true}).background==config.palette.pressed,
+                "MenuItem did not restore transparency or interaction feedback");
+    }
     ii::gui::BasicMenuItem<lvui::MenuItemModelPolicy> item;auto value=item.configuration();value.label="Open";value.shortcut="⌘O";
     require(item.set_configuration(value)&&item.width()==161&&item.height()==24,"Regular menu item defaults are incorrect");
     auto geometry=item.geometry(161,24,40,13,18,13);

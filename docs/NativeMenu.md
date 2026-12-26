@@ -186,6 +186,12 @@ C++ 조합에서는 메뉴 콘텐츠의 직접 `content_host`를 `register_secti
 `MenuItem`은 별도로 기본·선택·비활성 상태와 라벨·아이콘 슬롯·단축키·방향 표시의
 공간을 계산한다. iiGUI의 `BasicNativeMenuItem`은 디자인 정책과 범용 호스트를 연결하며 이름
 아이콘, 방향 표시, 포인터·키보드 이벤트와 메뉴 항목 접근성 역할을 제공한다.
+기본 상태의 `MenuItem`은 배경을 그리지 않아 상위 메뉴의 표면이 보인다.
+Figma의 [접힌 항목](https://www.figma.com/design/0GkItQYSNIR0lZ3iJhfJzc/LVUI?node-id=107-495)과
+[펼친 항목](https://www.figma.com/design/0GkItQYSNIR0lZ3iJhfJzc/LVUI?node-id=1189-118)은
+포인터와 키보드 입력 모두에서 기본 채우기가 없다. 키보드 포커스 링은 독립적으로 표시한다.
+`MenuItemVisual`은 생성 직후부터 배경 알파가 0이다. 선택을 해제하면 기본 배경으로 돌아가고,
+호버 시에는 기존 호버 색을 사용한다.
 선택된 항목과 기본 항목을 누르는 동안에는 LVUI의 선택색을 사용한다. 선택은
 포인터 상태와 독립적이며 액센트 버튼의 기본색으로 바뀌지 않는다. 기본 메뉴
 라벨은 `Text/titleHeaderColor`와 본문 글꼴의 Medium 굵기를 따른다.
@@ -225,3 +231,10 @@ Escape, Return/Enter, Backspace, Delete, Tab, Space, Caps Lock과 방향키도
 메뉴는 변환된 문자열을 실제 폭 계산과 그리기에 사용한다. Figma의 일반 메뉴와
 컨텍스트 메뉴 원본에는 같은 기호 예시와 동작 주석을 두었다. 글꼴 대체와 보조
 기술에서의 실제 발화는 플랫폼별 실행 검증이 별도로 필요하다.
+
+---
+수정: Codex (GPT-6) · 2026-12-26 22:19 KST · MenuItem의 초기 배경과 선택 해제 후 투명 상태 기록
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-26T22:19:26+09:00 | MenuItem의 초기 배경과 선택 해제 후 투명 상태 기록

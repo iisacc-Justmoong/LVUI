@@ -38,3 +38,13 @@ test('theme CSS is derived from the LVUI catalog', async () => {
   assert.match(css, /--lvui-theme-typography-body-text-body:\s*13px/);
   assert.match(css, /--lvui-color-primary:\s*var\(--lvui-theme-colors-accent-blue-default\)/);
 });
+
+test('MenuItem leaves its parent visible at rest and retains interaction fills', async () => {
+  const css = await read('src/styles.css');
+  const background = (selector) => css.split(selector + ' {')[1]?.split('}')[0].match(/background:\s*([^;]+)/)?.[1];
+  assert.equal(background('.lvui-menu-item'), 'transparent');
+  assert.equal(background('.lvui-menu-item:where([data-selected], :disabled, :focus-visible)'), 'var(--lvui-color-surface-solid)');
+  assert.equal(background('.lvui-menu-item:hover:not([data-context])'), 'var(--lvui-theme-colors-panel-surface-alt)');
+  assert.equal(background('.lvui-menu-item:active:not([data-context])'), 'var(--lvui-theme-colors-accent-blue-selected)');
+  assert.equal(background('.lvui-menu-item[data-context]'), 'transparent');
+});

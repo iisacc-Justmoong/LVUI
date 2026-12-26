@@ -222,7 +222,8 @@
 .lvui-tooltip__text > img { position:absolute; inset:0; z-index:-1; }
 .lvui-tooltip:is(:hover, :focus-within) .lvui-tooltip__text { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
 .lvui-menu { position:fixed; z-index:1200; padding:8px; max-width:calc(100vw - 16px); max-height:calc(100dvh - 16px); overflow:auto; border:1px solid var(--lvui-material-surface-glass-edge); background:color-mix(in srgb,var(--lvui-theme-colors-accent-blue-subtle) 25%,var(--lvui-color-surface-solid)); backdrop-filter:blur(16px); }
-.lvui-menu-item { display:flex; align-items:center; width:min(161px,100%); gap:8px; min-height:24px; padding:3px 4px; border:0; border-radius:4px; background:var(--lvui-color-surface-solid); color:var(--lvui-color-text-primary); text-align:left; font:500 13px/13px var(--lvui-font-body); cursor:pointer; }
+.lvui-menu-item { display:flex; align-items:center; width:min(161px,100%); gap:8px; min-height:24px; padding:3px 4px; border:0; border-radius:4px; background:transparent; color:var(--lvui-color-text-primary); text-align:left; font:500 13px/13px var(--lvui-font-body); cursor:pointer; }
+.lvui-menu-item:where([data-selected], :disabled, :focus-visible) { background:var(--lvui-color-surface-solid); }
 .lvui-menu .lvui-menu-item { width:100%; }
 .lvui-menu-item:hover:not([data-context]) { background:var(--lvui-theme-colors-panel-surface-alt); }
 .lvui-menu-item:active:not([data-context]) { background:var(--lvui-theme-colors-accent-blue-selected); }

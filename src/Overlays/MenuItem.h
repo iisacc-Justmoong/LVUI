@@ -121,7 +121,11 @@ struct MenuItemConfiguration final {
     friend bool operator==(const MenuItemConfiguration&,const MenuItemConfiguration&)=default;
 };
 struct MenuItemInteraction final {bool enabled=true,hovered=false,pressed=false,focused=false;};
-struct MenuItemVisual final {StyleColor background,text,detail,focus;bool enabled=true,focused=false;};
+struct MenuItemVisual final {
+    // An idle row exposes its parent until the host supplies an interaction fill.
+    StyleColor background{.alpha=0},text,detail,focus;
+    bool enabled=true,focused=false;
+};
 struct MenuItemGeometry final {MenuRect surface,icon,label,shortcut,chevron;double radius=0;};
 
 // Design values and text policy are supplied to the application-composed iiGUI model.

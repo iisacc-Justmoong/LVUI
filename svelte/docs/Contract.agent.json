@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/Contract.md",
-    "sha256": "f88b5eb296ae14d985e67ef1c24aa19f784420b585a39e7a1b8a2b58207bc25a",
-    "bytes": 3016,
-    "line_count": 42,
+    "sha256": "1b468d7cbc40dc3dbc06ffc92f36288538d0c3408d15db176f6bba885af34a2a",
+    "bytes": 3648,
+    "line_count": 55,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -128,9 +128,9 @@
       "kind": "heading",
       "start_line": 27,
       "end_line": 27,
-      "raw": "## 디자인 자산과 검증\n",
+      "raw": "## 메뉴 항목의 기본 배경\n",
       "level": 2,
-      "title": "디자인 자산과 검증"
+      "title": "메뉴 항목의 기본 배경"
     },
     {
       "id": "b000012",
@@ -143,22 +143,110 @@
       "id": "b000013",
       "kind": "paragraph",
       "start_line": 29,
-      "end_line": 34,
-      "raw": "색상과 타이포그래피 값은 같은 저장소의 `catalog/lvui-style-tokens.json`에서\n생성한다. 패키지에 생성된 CSS가 포함되므로 소비 시에는 네이티브 LVUI가 필요 없다.\n브라우저의 재질 블러는 원본 네이티브 재질의 근사치이며 픽셀 단위 일치를 보장하지\n않는다. LVUI 아이콘과 Figma 디자인 자산은 `resources/design-assets/`에서 배포\n패키지로 복사한다. 아이콘 및 초기 컴포넌트 구조의 출처와 라이선스는 `NOTICE.md`에\n기록한다.\n"
+      "end_line": 31,
+      "raw": "`MenuItem`의 기본 배경은 투명하므로 부모의 색상과 재질이 그대로 보인다.\n선택·비활성·키보드 포커스 상태에서는 기존 표면을 유지하고, 호버와 누름에는 각 상태의 색상을 사용한다.\n`ContextMenuItem`은 모든 상태에서 배경을 그리지 않는다.\n"
     },
     {
       "id": "b000014",
       "kind": "blank",
-      "start_line": 35,
-      "end_line": 35,
+      "start_line": 32,
+      "end_line": 32,
       "raw": "\n"
     },
     {
       "id": "b000015",
+      "kind": "heading",
+      "start_line": 33,
+      "end_line": 33,
+      "raw": "## 디자인 자산과 검증\n",
+      "level": 2,
+      "title": "디자인 자산과 검증"
+    },
+    {
+      "id": "b000016",
+      "kind": "blank",
+      "start_line": 34,
+      "end_line": 34,
+      "raw": "\n"
+    },
+    {
+      "id": "b000017",
       "kind": "paragraph",
-      "start_line": 36,
-      "end_line": 42,
+      "start_line": 35,
+      "end_line": 40,
+      "raw": "색상과 타이포그래피 값은 같은 저장소의 `catalog/lvui-style-tokens.json`에서\n생성한다. 패키지에 생성된 CSS가 포함되므로 소비 시에는 네이티브 LVUI가 필요 없다.\n브라우저의 재질 블러는 원본 네이티브 재질의 근사치이며 픽셀 단위 일치를 보장하지\n않는다. LVUI 아이콘과 Figma 디자인 자산은 `resources/design-assets/`에서 배포\n패키지로 복사한다. 아이콘 및 초기 컴포넌트 구조의 출처와 라이선스는 `NOTICE.md`에\n기록한다.\n"
+    },
+    {
+      "id": "b000018",
+      "kind": "blank",
+      "start_line": 41,
+      "end_line": 41,
+      "raw": "\n"
+    },
+    {
+      "id": "b000019",
+      "kind": "paragraph",
+      "start_line": 42,
+      "end_line": 48,
       "raw": "자동 검증은 태그 목록, 토큰 생성 결과, 모든 태그의 서버 렌더링 및 클라이언트\n컴파일, 배포 파일의 구성과 소비자 빌드를 확인한다. 가상 DOM에서는 입력 바인딩,\n체크박스, 툴팁 연결, 대화상자, 계층 접기·펼치기와 메뉴 키보드 처리를 확인한다.\n가상 DOM 검증은 실제 브라우저 렌더링 또는 보조 기술 검증을 뜻하지 않는다.\n패키지 검사는 Windows에서도 현재 Node와 npm CLI를 사용하며 실제 지침 파일 `AGENTS.md`의 포함을 확인한다.\n2026-12-03의 실제 브라우저 확인 방법, Figma 비교 대상과 제한은\n`docs/VisualAudit.md`에 기록한다.\n"
+    },
+    {
+      "id": "b000020",
+      "kind": "blank",
+      "start_line": 49,
+      "end_line": 49,
+      "raw": "\n"
+    },
+    {
+      "id": "b000021",
+      "kind": "thematic_break",
+      "start_line": 50,
+      "end_line": 50,
+      "raw": "---\n"
+    },
+    {
+      "id": "b000022",
+      "kind": "paragraph",
+      "start_line": 51,
+      "end_line": 51,
+      "raw": "수정: Codex (GPT-6) · 2026-12-26 22:19 KST · MenuItem 기본 배경의 투명 처리와 상호작용별 스타일 기록\n"
+    },
+    {
+      "id": "b000023",
+      "kind": "blank",
+      "start_line": 52,
+      "end_line": 52,
+      "raw": "\n"
+    },
+    {
+      "id": "b000024",
+      "kind": "heading",
+      "start_line": 53,
+      "end_line": 53,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록"
+    },
+    {
+      "id": "b000025",
+      "kind": "blank",
+      "start_line": 54,
+      "end_line": 54,
+      "raw": "\n"
+    },
+    {
+      "id": "b000026",
+      "kind": "list",
+      "start_line": 55,
+      "end_line": 55,
+      "raw": "- 변경: Codex | 2026-12-26T22:19:26+09:00 | MenuItem 기본 배경의 투명 처리와 상호작용별 스타일 기록\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-26T22:19:26+09:00 | MenuItem 기본 배경의 투명 처리와 상호작용별 스타일 기록",
+          "checked": null
+        }
+      ]
     }
   ],
   "outline": [
@@ -182,9 +270,25 @@
       "block_id": "b000011",
       "parent_id": "b000001",
       "level": 2,
+      "title": "메뉴 항목의 기본 배경",
+      "anchor": "메뉴-항목의-기본-배경",
+      "start_line": 27
+    },
+    {
+      "block_id": "b000015",
+      "parent_id": "b000001",
+      "level": 2,
       "title": "디자인 자산과 검증",
       "anchor": "디자인-자산과-검증",
-      "start_line": 27
+      "start_line": 33
+    },
+    {
+      "block_id": "b000024",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 53
     }
   ],
   "indexes": {
@@ -218,8 +322,8 @@
         "context": "list"
       },
       {
-        "block_id": "b000015",
-        "line": 39,
+        "block_id": "b000019",
+        "line": 45,
         "text": "가상 DOM 검증은 실제 브라우저 렌더링 또는 보조 기술 검증을 뜻하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"

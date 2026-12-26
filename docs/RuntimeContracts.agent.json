@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/RuntimeContracts.md",
-    "sha256": "66816d68aa7efda53454939d1cc9bf94c61918dec11004fd172d51ad5c048c96",
-    "bytes": 12936,
-    "line_count": 176,
+    "sha256": "c88e34f34e77527dcb352d89d0efa5b5befda581719cbc630666a9fb21ac45bf",
+    "bytes": 14191,
+    "line_count": 189,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -170,10 +170,10 @@
     },
     {
       "id": "b000021",
+      "kind": "list",
       "start_line": 37,
       "end_line": 44,
       "raw": "- 정보: 타입 정체성과 공개 선언; 필요한 목적: 가져온 백엔드와 공개 접근 가능한 멤버를 확인한다.\n- 정보: 생성 함수와 입력 계약; 필요한 목적: 소유 스코프 활성화 시 새 인스턴스를 생성한다.\n- 정보: 대응하는 파괴 함수; 필요한 목적: 올바른 소유자·모듈을 통해 인스턴스를 파괴한다.\n- 정보: 멤버 타입·C++ 접근성·constness; 필요한 목적: 공개 멤버 읽기·쓰기·메서드 호출을 검증한다.\n- 정보: 별도의 속성 변경 관찰 계약; 필요한 목적: 관련 데이터 변경 시 반응형 소비자를 갱신한다.\n- 정보: 메서드 인자·반환 계약; 필요한 목적: 인스턴스 메서드를 연결하고 호출한다.\n- 정보: 컴포넌트 입력·callable 계약; 필요한 목적: 멤버 참조와 호출 결과를 컴포넌트의 선언된 입력에 따라 타입 검사한다.\n- 정보: 실행 영역·작업 소유권 규칙; 필요한 목적: 올바른 영역에서 호출을 실행하고 결과를 전달하며 자원 사용을 종료한다.\n",
-      "kind": "list",
       "items": [
         {
           "marker": "-",
@@ -528,10 +528,10 @@
     },
     {
       "id": "b000065",
+      "kind": "list",
       "start_line": 125,
       "end_line": 130,
       "raw": "- Core 기능: `SDK/iiSDKCore/src/Runtime/Query.h`; 관련 기존 계약: 인스턴스 소유 타입 지정 요청·응답 포트이다. `send`는 동기적이며 큐의 완료 콜백은 수신 영역에서 실행한다. 취소 후 완료를 보장하지 않는다.\n- Core 기능: `SDK/iiSDKCore/src/Runtime/TaskScope.h`; 관련 기존 계약: 소유 콜백·캡처를 추적한다. 종료 시 대기 작업을 취소하고 활성 작업이 끝난 뒤 자원을 회수한다. 송신자는 소유자의 생존을 유지하지 않는다.\n- Core 기능: `SDK/iiSDKCore/src/Runtime/TaskScope.cpp`; 관련 기존 계약: 자신의 활성 작업 안에서 종료하거나 대기가 실행을 막는 문맥을 감지한다. LVUI 어댑터는 무조건 블로킹 종료를 호출하지 않고 안전한 종료를 조정해야 한다.\n- Core 기능: `SDK/iiSDKCore/src/Runtime/ObjectProperties.h`; 관련 기존 계약: 인스턴스별 속성 정의·정책·경로와 리비전이 있는 변경 기록을 제공한다. 임의의 C++ 멤버 쓰기를 자동 관찰하지 않는다.\n- Core 기능: `SDK/iiSDKCore/src/Plugin/Plugin.h`; 관련 기존 계약: 생성·파괴를 짝짓고 호출 거부·대기 작업 취소·활성 호출 대기·인스턴스 파괴의 종료 순서를 정의한다.\n- Core 기능: `SDK/iiSDKCore/src/Runtime/Runtime.h`; 관련 기존 계약: 작업 사이에서 상주 작업자와 고정 작업 슬롯을 재사용한다. 뷰 백엔드마다 런타임이나 작업자 풀을 만들 필요는 없다.\n",
-      "kind": "list",
       "items": [
         {
           "marker": "-",
@@ -797,6 +797,111 @@
           "checked": null
         }
       ]
+    },
+    {
+      "id": "b000092",
+      "kind": "blank",
+      "start_line": 177,
+      "end_line": 177,
+      "raw": "\n"
+    },
+    {
+      "id": "b000093",
+      "kind": "heading",
+      "start_line": 178,
+      "end_line": 178,
+      "raw": "## 파일 이벤트와 비동기 작업의 실패\n",
+      "level": 2,
+      "title": "파일 이벤트와 비동기 작업의 실패"
+    },
+    {
+      "id": "b000094",
+      "kind": "blank",
+      "start_line": 179,
+      "end_line": 179,
+      "raw": "\n"
+    },
+    {
+      "id": "b000095",
+      "kind": "list",
+      "start_line": 180,
+      "end_line": 182,
+      "raw": "- `ApplicationFileEvents`의 기본 `FailurePolicy::isolate`는 전달한 묶음을 한 번만 소비한다. 수신자가 오류를 반환하거나 예외를 던지면 같은 배출 주기의 첫 오류를 보관하고 나머지를 FIFO 순서로 처리한다. `drain()`이 오류를 반환해도 이미 전달한 묶음을 다시 넣지 않는다.\n- 첫 실패에서 전달 자체를 중단해야 하는 소유자는 `FailurePolicy::stop`을 명시한다. 소유 스레드, 재진입, 용량과 닫힘 검사는 두 정책 모두에 적용한다.\n- 활성화된 작업의 워커, UI 완료와 변경 알림에서 발생한 예외는 해당 `WorkScope::failure()`로 확인한다. 쿼리 연결, 재시도, 상태 조회 오류는 해당 호출의 결과에서 처리한다. 뷰가 해제된 뒤에는 남은 알림이 해제된 상태를 다시 사용하지 않는다.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "`ApplicationFileEvents`의 기본 `FailurePolicy::isolate`는 전달한 묶음을 한 번만 소비한다. 수신자가 오류를 반환하거나 예외를 던지면 같은 배출 주기의 첫 오류를 보관하고 나머지를 FIFO 순서로 처리한다. `drain()`이 오류를 반환해도 이미 전달한 묶음을 다시 넣지 않는다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "첫 실패에서 전달 자체를 중단해야 하는 소유자는 `FailurePolicy::stop`을 명시한다. 소유 스레드, 재진입, 용량과 닫힘 검사는 두 정책 모두에 적용한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "활성화된 작업의 워커, UI 완료와 변경 알림에서 발생한 예외는 해당 `WorkScope::failure()`로 확인한다. 쿼리 연결, 재시도, 상태 조회 오류는 해당 호출의 결과에서 처리한다. 뷰가 해제된 뒤에는 남은 알림이 해제된 상태를 다시 사용하지 않는다.",
+          "checked": null
+        }
+      ]
+    },
+    {
+      "id": "b000096",
+      "kind": "blank",
+      "start_line": 183,
+      "end_line": 183,
+      "raw": "\n"
+    },
+    {
+      "id": "b000097",
+      "kind": "thematic_break",
+      "start_line": 184,
+      "end_line": 184,
+      "raw": "---\n"
+    },
+    {
+      "id": "b000098",
+      "kind": "paragraph",
+      "start_line": 185,
+      "end_line": 185,
+      "raw": "수정: Codex (GPT-6) · 2026-12-26 00:09 KST · 파일 이벤트의 일괄 처리, 비동기 작업과 쿼리의 실패 관찰 방법을 추가한다.\n"
+    },
+    {
+      "id": "b000099",
+      "kind": "blank",
+      "start_line": 186,
+      "end_line": 186,
+      "raw": "\n"
+    },
+    {
+      "id": "b000100",
+      "kind": "heading",
+      "start_line": 187,
+      "end_line": 187,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록"
+    },
+    {
+      "id": "b000101",
+      "kind": "blank",
+      "start_line": 188,
+      "end_line": 188,
+      "raw": "\n"
+    },
+    {
+      "id": "b000102",
+      "kind": "list",
+      "start_line": 189,
+      "end_line": 189,
+      "raw": "- 변경: Codex | 2026-12-26T00:09:13+09:00 | 파일 이벤트의 일괄 처리, 비동기 작업과 쿼리의 실패 관찰 방법을 추가한다.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-26T00:09:13+09:00 | 파일 이벤트의 일괄 처리, 비동기 작업과 쿼리의 실패 관찰 방법을 추가한다.",
+          "checked": null
+        }
+      ]
     }
   ],
   "outline": [
@@ -871,6 +976,22 @@
       "title": "미정 사항",
       "anchor": "미정-사항",
       "start_line": 166
+    },
+    {
+      "block_id": "b000093",
+      "parent_id": "b000003",
+      "level": 2,
+      "title": "파일 이벤트와 비동기 작업의 실패",
+      "anchor": "파일-이벤트와-비동기-작업의-실패",
+      "start_line": 178
+    },
+    {
+      "block_id": "b000100",
+      "parent_id": "b000003",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 187
     }
   ],
   "indexes": {
@@ -1007,6 +1128,13 @@
         "text": "이 문서는 새 메모리 풀, 전역 백엔드 캐시, 뷰별 작업자 풀을 채택하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
+      },
+      {
+        "block_id": "b000095",
+        "line": 182,
+        "text": "- 활성화된 작업의 워커, UI 완료와 변경 알림에서 발생한 예외는 해당 `WorkScope::failure()`로 확인한다. 쿼리 연결, 재시도, 상태 조회 오류는 해당 호출의 결과에서 처리한다. 뷰가 해제된 뒤에는 남은 알림이 해제된 상태를 다시 사용하지 않는다.",
+        "basis": "lexical_match",
+        "context": "list"
       }
     ],
     "commands": [],
