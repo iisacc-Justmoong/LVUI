@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/Contract.md",
-    "sha256": "1b468d7cbc40dc3dbc06ffc92f36288538d0c3408d15db176f6bba885af34a2a",
-    "bytes": 3648,
-    "line_count": 55,
+    "sha256": "c1101ad7c8ae5295c2feb01df26c4cd9f47a7abd7c77368e3682c4b16922f345",
+    "bytes": 5726,
+    "line_count": 88,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -124,13 +124,13 @@
       "raw": "\n"
     },
     {
-      "id": "b000011",
       "kind": "heading",
       "start_line": 27,
       "end_line": 27,
-      "raw": "## 메뉴 항목의 기본 배경\n",
+      "raw": "## Alert의 앱 아이콘\n",
       "level": 2,
-      "title": "메뉴 항목의 기본 배경"
+      "title": "Alert의 앱 아이콘",
+      "id": "b000011"
     },
     {
       "id": "b000012",
@@ -140,105 +140,182 @@
       "raw": "\n"
     },
     {
-      "id": "b000013",
-      "kind": "paragraph",
+      "kind": "list",
       "start_line": 29,
-      "end_line": 31,
-      "raw": "`MenuItem`의 기본 배경은 투명하므로 부모의 색상과 재질이 그대로 보인다.\n선택·비활성·키보드 포커스 상태에서는 기존 표면을 유지하고, 호버와 누름에는 각 상태의 색상을 사용한다.\n`ContextMenuItem`은 모든 상태에서 배경을 그리지 않는다.\n"
+      "end_line": 36,
+      "raw": "- `<Alert image={appIconUrl} />`처럼 이미지 주소를 전달한다. 명시적 이미지가 없으면\n  `appIconSource`를 사용하고, 마운트 후에는 소유 문서의 Apple 터치 아이콘 또는 파비콘을 사용할 수 있다.\n  서버 렌더링에서도 아이콘을 표시하려면 앱이 이미지 주소를 제공한다.\n- 주소 우선순위는 `image`, `imageSource`, `iconSource`, `appIconSource`, 문서 아이콘 순서이다.\n  빈 문자열, `showIcon={false}`, 로드 실패 또는 아이콘 부재 시 이미지 자리도 사라진다.\n- 기본 폭은 256px, 중앙 이미지 영역은 44px, 버튼 높이는 최소 32px이다.\n  창의 네 방향에 24px 여백을 남기고, 가용 높이를 넘는 내용은 카드 안에서 스크롤한다.\n  이미지 비율을 보존하며 동작 수에 따라 아이콘을 바꾸지 않는다.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "`<Alert image={appIconUrl} />`처럼 이미지 주소를 전달한다. 명시적 이미지가 없으면 `appIconSource`를 사용하고, 마운트 후에는 소유 문서의 Apple 터치 아이콘 또는 파비콘을 사용할 수 있다. 서버 렌더링에서도 아이콘을 표시하려면 앱이 이미지 주소를 제공한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "주소 우선순위는 `image`, `imageSource`, `iconSource`, `appIconSource`, 문서 아이콘 순서이다. 빈 문자열, `showIcon={false}`, 로드 실패 또는 아이콘 부재 시 이미지 자리도 사라진다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "기본 폭은 256px, 중앙 이미지 영역은 44px, 버튼 높이는 최소 32px이다. 창의 네 방향에 24px 여백을 남기고, 가용 높이를 넘는 내용은 카드 안에서 스크롤한다. 이미지 비율을 보존하며 동작 수에 따라 아이콘을 바꾸지 않는다.",
+          "checked": null
+        }
+      ],
+      "id": "b000013"
     },
     {
       "id": "b000014",
       "kind": "blank",
-      "start_line": 32,
-      "end_line": 32,
+      "start_line": 37,
+      "end_line": 37,
       "raw": "\n"
     },
     {
-      "id": "b000015",
       "kind": "heading",
-      "start_line": 33,
-      "end_line": 33,
+      "start_line": 38,
+      "end_line": 38,
+      "raw": "## 팝오버 배경\n",
+      "level": 2,
+      "title": "팝오버 배경",
+      "id": "b000015"
+    },
+    {
+      "id": "b000016",
+      "kind": "blank",
+      "start_line": 39,
+      "end_line": 39,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 40,
+      "end_line": 43,
+      "raw": "`Popover`는 [LVUI Figma 팝오버](https://www.figma.com/design/0GkItQYSNIR0lZ3iJhfJzc/LVUI?node-id=997-24)의\n`Glass 85`를 기준으로 한다. `Panel/surfaceSolid` 위에 현재 강조색의 방사형 그라디언트를\n별도 배경으로 합성하며 이 그룹의 불투명도는 15%이다. 본문과 버튼은 원래 색을 유지한다.\n배경은 포인터 입력을 받지 않는다.\n",
+      "id": "b000017"
+    },
+    {
+      "id": "b000018",
+      "kind": "blank",
+      "start_line": 44,
+      "end_line": 44,
+      "raw": "\n"
+    },
+    {
+      "id": "b000019",
+      "kind": "heading",
+      "start_line": 45,
+      "end_line": 45,
+      "raw": "## 메뉴 항목의 기본 배경\n",
+      "level": 2,
+      "title": "메뉴 항목의 기본 배경"
+    },
+    {
+      "id": "b000020",
+      "kind": "blank",
+      "start_line": 46,
+      "end_line": 46,
+      "raw": "\n"
+    },
+    {
+      "id": "b000021",
+      "kind": "paragraph",
+      "start_line": 47,
+      "end_line": 49,
+      "raw": "`MenuItem`의 기본 배경은 투명하므로 부모의 색상과 재질이 그대로 보인다.\n선택·비활성·키보드 포커스 상태에서는 기존 표면을 유지하고, 호버와 누름에는 각 상태의 색상을 사용한다.\n`ContextMenuItem`은 모든 상태에서 배경을 그리지 않는다.\n"
+    },
+    {
+      "id": "b000022",
+      "kind": "blank",
+      "start_line": 50,
+      "end_line": 50,
+      "raw": "\n"
+    },
+    {
+      "id": "b000023",
+      "kind": "heading",
+      "start_line": 51,
+      "end_line": 51,
       "raw": "## 디자인 자산과 검증\n",
       "level": 2,
       "title": "디자인 자산과 검증"
     },
     {
-      "id": "b000016",
-      "kind": "blank",
-      "start_line": 34,
-      "end_line": 34,
-      "raw": "\n"
-    },
-    {
-      "id": "b000017",
-      "kind": "paragraph",
-      "start_line": 35,
-      "end_line": 40,
-      "raw": "색상과 타이포그래피 값은 같은 저장소의 `catalog/lvui-style-tokens.json`에서\n생성한다. 패키지에 생성된 CSS가 포함되므로 소비 시에는 네이티브 LVUI가 필요 없다.\n브라우저의 재질 블러는 원본 네이티브 재질의 근사치이며 픽셀 단위 일치를 보장하지\n않는다. LVUI 아이콘과 Figma 디자인 자산은 `resources/design-assets/`에서 배포\n패키지로 복사한다. 아이콘 및 초기 컴포넌트 구조의 출처와 라이선스는 `NOTICE.md`에\n기록한다.\n"
-    },
-    {
-      "id": "b000018",
-      "kind": "blank",
-      "start_line": 41,
-      "end_line": 41,
-      "raw": "\n"
-    },
-    {
-      "id": "b000019",
-      "kind": "paragraph",
-      "start_line": 42,
-      "end_line": 48,
-      "raw": "자동 검증은 태그 목록, 토큰 생성 결과, 모든 태그의 서버 렌더링 및 클라이언트\n컴파일, 배포 파일의 구성과 소비자 빌드를 확인한다. 가상 DOM에서는 입력 바인딩,\n체크박스, 툴팁 연결, 대화상자, 계층 접기·펼치기와 메뉴 키보드 처리를 확인한다.\n가상 DOM 검증은 실제 브라우저 렌더링 또는 보조 기술 검증을 뜻하지 않는다.\n패키지 검사는 Windows에서도 현재 Node와 npm CLI를 사용하며 실제 지침 파일 `AGENTS.md`의 포함을 확인한다.\n2026-12-03의 실제 브라우저 확인 방법, Figma 비교 대상과 제한은\n`docs/VisualAudit.md`에 기록한다.\n"
-    },
-    {
-      "id": "b000020",
-      "kind": "blank",
-      "start_line": 49,
-      "end_line": 49,
-      "raw": "\n"
-    },
-    {
-      "id": "b000021",
-      "kind": "thematic_break",
-      "start_line": 50,
-      "end_line": 50,
-      "raw": "---\n"
-    },
-    {
-      "id": "b000022",
-      "kind": "paragraph",
-      "start_line": 51,
-      "end_line": 51,
-      "raw": "수정: Codex (GPT-6) · 2026-12-26 22:19 KST · MenuItem 기본 배경의 투명 처리와 상호작용별 스타일 기록\n"
-    },
-    {
-      "id": "b000023",
+      "id": "b000024",
       "kind": "blank",
       "start_line": 52,
       "end_line": 52,
       "raw": "\n"
     },
     {
-      "id": "b000024",
-      "kind": "heading",
+      "id": "b000025",
+      "kind": "paragraph",
       "start_line": 53,
-      "end_line": 53,
+      "end_line": 58,
+      "raw": "색상과 타이포그래피 값은 같은 저장소의 `catalog/lvui-style-tokens.json`에서\n생성한다. 패키지에 생성된 CSS가 포함되므로 소비 시에는 네이티브 LVUI가 필요 없다.\n브라우저의 재질 블러는 원본 네이티브 재질의 근사치이며 픽셀 단위 일치를 보장하지\n않는다. LVUI 아이콘과 Figma 디자인 자산은 `resources/design-assets/`에서 배포\n패키지로 복사한다. 아이콘 및 초기 컴포넌트 구조의 출처와 라이선스는 `NOTICE.md`에\n기록한다.\n"
+    },
+    {
+      "id": "b000026",
+      "kind": "blank",
+      "start_line": 59,
+      "end_line": 59,
+      "raw": "\n"
+    },
+    {
+      "id": "b000027",
+      "kind": "paragraph",
+      "start_line": 60,
+      "end_line": 66,
+      "raw": "자동 검증은 태그 목록, 토큰 생성 결과, 모든 태그의 서버 렌더링 및 클라이언트\n컴파일, 배포 파일의 구성과 소비자 빌드를 확인한다. 가상 DOM에서는 입력 바인딩,\n체크박스, 툴팁 연결, 대화상자, 계층 접기·펼치기와 메뉴 키보드 처리를 확인한다.\n가상 DOM 검증은 실제 브라우저 렌더링 또는 보조 기술 검증을 뜻하지 않는다.\n패키지 검사는 Windows에서도 현재 Node와 npm CLI를 사용하며 실제 지침 파일 `AGENTS.md`의 포함을 확인한다.\n2026-12-03의 실제 브라우저 확인 방법, Figma 비교 대상과 제한은\n`docs/VisualAudit.md`에 기록한다.\n"
+    },
+    {
+      "id": "b000028",
+      "kind": "blank",
+      "start_line": 67,
+      "end_line": 67,
+      "raw": "\n"
+    },
+    {
+      "id": "b000029",
+      "kind": "thematic_break",
+      "start_line": 68,
+      "end_line": 68,
+      "raw": "---\n"
+    },
+    {
+      "id": "b000030",
+      "kind": "paragraph",
+      "start_line": 69,
+      "end_line": 69,
+      "raw": "수정: Codex (GPT-6) · 2026-12-26 22:19 KST · MenuItem 기본 배경의 투명 처리와 상호작용별 스타일 기록\n"
+    },
+    {
+      "id": "b000031",
+      "kind": "blank",
+      "start_line": 70,
+      "end_line": 70,
+      "raw": "\n"
+    },
+    {
+      "id": "b000032",
+      "kind": "heading",
+      "start_line": 71,
+      "end_line": 71,
       "raw": "## 작성·변경 기록\n",
       "level": 2,
       "title": "작성·변경 기록"
     },
     {
-      "id": "b000025",
+      "id": "b000033",
       "kind": "blank",
-      "start_line": 54,
-      "end_line": 54,
+      "start_line": 72,
+      "end_line": 72,
       "raw": "\n"
     },
     {
-      "id": "b000026",
+      "id": "b000034",
       "kind": "list",
-      "start_line": 55,
-      "end_line": 55,
+      "start_line": 73,
+      "end_line": 73,
       "raw": "- 변경: Codex | 2026-12-26T22:19:26+09:00 | MenuItem 기본 배경의 투명 처리와 상호작용별 스타일 기록\n",
       "items": [
         {
@@ -247,6 +324,132 @@
           "checked": null
         }
       ]
+    },
+    {
+      "id": "b000035",
+      "kind": "blank",
+      "start_line": 74,
+      "end_line": 74,
+      "raw": "\n"
+    },
+    {
+      "id": "b000036",
+      "kind": "thematic_break",
+      "start_line": 75,
+      "end_line": 75,
+      "raw": "---\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 76,
+      "end_line": 76,
+      "raw": "수정: Codex (GPT-6) · 2026-12-31 09:59 KST · Alert의 이미지 주소와 문서 아이콘 처리, 작은 패널 및 버튼 규격 반영\n",
+      "id": "b000037"
+    },
+    {
+      "id": "b000038",
+      "kind": "blank",
+      "start_line": 77,
+      "end_line": 77,
+      "raw": "\n"
+    },
+    {
+      "kind": "list",
+      "start_line": 78,
+      "end_line": 78,
+      "raw": "- 변경: Codex | 2026-12-31T09:59:10+09:00 | Alert의 이미지 주소와 문서 아이콘 처리, 작은 패널 및 버튼 규격 반영.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-31T09:59:10+09:00 | Alert의 이미지 주소와 문서 아이콘 처리, 작은 패널 및 버튼 규격 반영.",
+          "checked": null
+        }
+      ],
+      "id": "b000039"
+    },
+    {
+      "id": "b000040",
+      "kind": "blank",
+      "start_line": 79,
+      "end_line": 79,
+      "raw": "\n"
+    },
+    {
+      "id": "b000041",
+      "kind": "thematic_break",
+      "start_line": 80,
+      "end_line": 80,
+      "raw": "---\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 81,
+      "end_line": 81,
+      "raw": "수정: Codex (GPT-6) · 2026-12-31 11:02 KST · Alert 폭과 이미지 및 동적 뷰포트 높이 제한 반영\n",
+      "id": "b000042"
+    },
+    {
+      "id": "b000043",
+      "kind": "blank",
+      "start_line": 82,
+      "end_line": 82,
+      "raw": "\n"
+    },
+    {
+      "kind": "list",
+      "start_line": 83,
+      "end_line": 83,
+      "raw": "- 변경: Codex | 2026-12-31T11:02:02+09:00 | Alert 폭과 이미지 및 동적 뷰포트 높이 제한 반영.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-31T11:02:02+09:00 | Alert 폭과 이미지 및 동적 뷰포트 높이 제한 반영.",
+          "checked": null
+        }
+      ],
+      "id": "b000044"
+    },
+    {
+      "id": "b000045",
+      "kind": "blank",
+      "start_line": 84,
+      "end_line": 84,
+      "raw": "\n"
+    },
+    {
+      "id": "b000046",
+      "kind": "thematic_break",
+      "start_line": 85,
+      "end_line": 85,
+      "raw": "---\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 86,
+      "end_line": 86,
+      "raw": "수정: Codex (GPT-6) · 2026-12-31 11:30 KST · 팝오버의 공통 배경과 분리된 강조색 레이어 규격 추가\n",
+      "id": "b000047"
+    },
+    {
+      "id": "b000048",
+      "kind": "blank",
+      "start_line": 87,
+      "end_line": 87,
+      "raw": "\n"
+    },
+    {
+      "kind": "list",
+      "start_line": 88,
+      "end_line": 88,
+      "raw": "- 변경: Codex | 2026-12-31T11:30:04+09:00 | 팝오버의 공통 배경과 분리된 강조색 레이어 규격 추가.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-31T11:30:04+09:00 | 팝오버의 공통 배경과 분리된 강조색 레이어 규격 추가.",
+          "checked": null
+        }
+      ],
+      "id": "b000049"
     }
   ],
   "outline": [
@@ -270,25 +473,41 @@
       "block_id": "b000011",
       "parent_id": "b000001",
       "level": 2,
-      "title": "메뉴 항목의 기본 배경",
-      "anchor": "메뉴-항목의-기본-배경",
+      "title": "Alert의 앱 아이콘",
+      "anchor": "alert의-앱-아이콘",
       "start_line": 27
     },
     {
       "block_id": "b000015",
       "parent_id": "b000001",
       "level": 2,
-      "title": "디자인 자산과 검증",
-      "anchor": "디자인-자산과-검증",
-      "start_line": 33
+      "title": "팝오버 배경",
+      "anchor": "팝오버-배경",
+      "start_line": 38
     },
     {
-      "block_id": "b000024",
+      "block_id": "b000019",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "메뉴 항목의 기본 배경",
+      "anchor": "메뉴-항목의-기본-배경",
+      "start_line": 45
+    },
+    {
+      "block_id": "b000023",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "디자인 자산과 검증",
+      "anchor": "디자인-자산과-검증",
+      "start_line": 51
+    },
+    {
+      "block_id": "b000032",
       "parent_id": "b000001",
       "level": 2,
       "title": "작성·변경 기록",
       "anchor": "작성변경-기록",
-      "start_line": 53
+      "start_line": 71
     }
   ],
   "indexes": {
@@ -322,19 +541,27 @@
         "context": "list"
       },
       {
-        "block_id": "b000019",
-        "line": 45,
+        "block_id": "b000027",
+        "line": 63,
         "text": "가상 DOM 검증은 실제 브라우저 렌더링 또는 보조 기술 검증을 뜻하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       }
     ],
     "commands": [],
-    "links": [],
+    "links": [
+      {
+        "block_id": "b000017",
+        "label": "LVUI Figma 팝오버",
+        "target": "https://www.figma.com/design/0GkItQYSNIR0lZ3iJhfJzc/LVUI?node-id=997-24",
+        "kind": "external",
+        "line": 40
+      }
+    ],
     "tables": []
   },
   "provenance": {
-    "generator": "workspace-docs",
+    "generator": "codex-document-projection",
     "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true

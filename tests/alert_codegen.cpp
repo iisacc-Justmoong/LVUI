@@ -11,9 +11,12 @@ int main() {
     }
     if (code->find("lvrs::") != code->npos || code->find("<LVRS/") != code->npos || code->find("<Qt") != code->npos)
         throw std::runtime_error("Default Alert depends on a legacy implementation");
+    if (code->find("value.configuration.preferred_width = 256;")==code->npos ||
+        !lvui::compile_native("Window { Alert(preferredWidth: 210, maxWidth: 220) }"))
+        throw std::runtime_error("Alert failed to honor compact widths");
     lvui::NativeCompileOptions theme;
-    theme.style_tokens.overrides["--lvui-theme-metrics-space-24"]=30.;
-    theme.style_tokens.overrides["--lvui-theme-metrics-size-56"]=60.;
+    theme.style_tokens.overrides["--lvui-theme-metrics-space-12"]=30.;
+    theme.style_tokens.overrides["--lvui-theme-metrics-size-32"]=60.;
     theme.style_tokens.overrides["--lvui-material-alert-divider"]=lvui::StyleColor{.1,.2,.3,1};
     auto themed=lvui::compile_native("Window { Alert() }",theme);
     if(!themed||themed->find("value.configuration.metrics.action_horizontal_inset = 30;")==themed->npos||
@@ -25,10 +28,16 @@ int main() {
         throw std::runtime_error("Initial Alert open was not compiled");
     if (!lvui::compile_native("import vm Model\nWindow { Alert(open: vm.open) }"))
         throw std::runtime_error("Reactive Alert open was rejected");
+    auto image = lvui::compile_native(R"(Window { Alert(imageSource: "assets/app.png") })");
+    if (!image || image->find("resolve_scoped_image<ii::gui::RasterImage>")==image->npos)
+        throw std::runtime_error("Alert did not use the activation image resolver");
+    if (!lvui::compile_native("import vm Model\nWindow { Alert(image: vm.image) }") ||
+        !lvui::compile_native("import vm Model\nWindow { Alert(appIconSource: vm.image) }"))
+        throw std::runtime_error("Alert rejected a supplied application raster");
     auto empty_icon = lvui::compile_native("Window { Alert(imageSource: \"\", motionEnabled: false) }");
     if (!empty_icon || empty_icon->find("value.use_default_icon = false") == empty_icon->npos)
         throw std::runtime_error("An explicit empty Alert image did not suppress the default icon");
-    for (auto source : {"Window { Alert(message: \"a\", description: \"b\") }",
+    for (auto source : {"import vm Model\nWindow { Alert(image: vm.image, iconName: \"test\") }", "import vm Model\nWindow { Alert(image: vm.image, imageSource: vm.image) }", "Window { Alert(message: \"a\", description: \"b\") }",
                         "Window { Alert(primaryText: \"a\", button1Text: \"b\") }",
                         "Window { Alert(minWidth: 900, maxWidth: 400) }",
                         "Window { Alert(buttonCount: 4) }", "Window { Alert(buttonCount: 1.5) }",

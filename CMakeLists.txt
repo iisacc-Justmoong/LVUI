@@ -197,19 +197,19 @@ if(LVUI_BUILD_IMAGE_IO)
         # An application explicitly composes the independent SDK services.
         find_package(iiSDKCore 0.20 CONFIG QUIET COMPONENTS Runtime)
         find_package(iiGUI ${LVUI_IIGUI_MIN_VERSION} CONFIG QUIET)
-        find_package(iiFileProviderNative 0.9 CONFIG QUIET)
+        find_package(iiFileProvider 0.11.1 CONFIG QUIET)
         find_package(iiNetwork 0.5 CONFIG QUIET)
         find_package(iiVisualCodec 0.2 CONFIG QUIET COMPONENTS Image)
         find_package(CURL 7.62 QUIET)
         find_package(ZLIB QUIET)
-        if(TARGET iiSDKCore::Runtime AND TARGET iiGUI::iiGUI AND TARGET iiFileProvider::Native
+        if(TARGET iiSDKCore::Runtime AND TARGET iiGUI::iiGUI AND TARGET iiFileProvider::iiFileProvider
            AND TARGET iiNetwork::iiNetwork AND TARGET iiVisualCodec::Image
            AND TARGET CURL::libcurl AND TARGET ZLIB::ZLIB)
             add_library(LVUIExampleImageIOAdapter STATIC example/Integrations/App/NativeImageLoader.cpp example/Integrations/App/NativeImageSource.cpp)
             target_compile_features(LVUIExampleImageIOAdapter PUBLIC cxx_std_23)
             target_include_directories(LVUIExampleImageIOAdapter PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/example/Integrations/App")
             target_link_libraries(LVUIExampleImageIOAdapter PUBLIC LVUI::ImageIO iiGUI::iiGUI iiSDKCore::Runtime
-                PRIVATE iiFileProvider::Native iiNetwork::iiNetwork iiVisualCodec::Image CURL::libcurl ZLIB::ZLIB)
+                PRIVATE iiFileProvider::iiFileProvider iiNetwork::iiNetwork iiVisualCodec::Image CURL::libcurl ZLIB::ZLIB)
             add_executable(LVUINativeImageLoaderTests tests/native_image_loader.cpp)
             target_link_libraries(LVUINativeImageLoaderTests PRIVATE LVUIExampleImageIOAdapter iiNetwork::iiNetwork iiVisualCodec::Image)
             target_compile_definitions(LVUINativeImageLoaderTests PRIVATE LVUI_IMAGE_RESOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/resources")
@@ -722,15 +722,15 @@ if(BUILD_TESTING AND LVUI_BUILD_COMPILER_TOOLS)
         # A test application may explicitly compose independent SDKs. These
         # packages are never linked into LVUI or exported to its consumers.
         find_package(iiJson 0.1 CONFIG QUIET)
-        find_package(iiFileProviderNative 0.9 CONFIG QUIET)
-        if(TARGET iiJson::iiJson AND TARGET iiFileProvider::Native)
+        find_package(iiFileProvider 0.11.1 CONFIG QUIET)
+        if(TARGET iiJson::iiJson AND TARGET iiFileProvider::iiFileProvider)
             set(LVUI_LOCALIZATION_COMPOSITION_AVAILABLE TRUE)
             add_executable(LVUINativeStringCatalogTests tests/native_string_catalog.cpp)
-            target_link_libraries(LVUINativeStringCatalogTests PRIVATE LVUI::Localization iiJson::iiJson iiFileProvider::Native)
+            target_link_libraries(LVUINativeStringCatalogTests PRIVATE LVUI::Localization iiJson::iiJson iiFileProvider::iiFileProvider)
             add_test(NAME LVUI.Localization.Catalog COMMAND ${_lvui_resource_runner}
                 "$<TARGET_FILE:LVUINativeStringCatalogTests>" "${CMAKE_CURRENT_SOURCE_DIR}/example/GettingStarted/resources/strings" @WORK@)
         else()
-            message(STATUS "Localization application composition tests require iiJson and iiFileProviderNative")
+            message(STATUS "Localization application composition tests require iiJson and iiFileProvider")
         endif()
     endif()
     add_test(NAME LVUI.ResourceWorkspace COMMAND ${_lvui_resource_runner} "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_resource_runner.py")
@@ -2451,7 +2451,7 @@ if(BUILD_TESTING AND LVUI_BUILD_COMPILER_TOOLS)
                 lvui_add_application(LVUILocalizedApplicationFixture NAME LocalizedApplication
                     SOURCE example/GettingStarted/LocalizedApplication.lvui
                     CONFIGURE_SOURCE example/GettingStarted/App/LocalizedApplication.cpp
-                    LIBRARIES LVUI::Localization iiJson::iiJson iiFileProvider::Native)
+                    LIBRARIES LVUI::Localization iiJson::iiJson iiFileProvider::iiFileProvider)
                 target_compile_definitions(LVUILocalizedApplicationFixture PRIVATE
                     "LVUI_EXAMPLE_STRINGS_ROOT=\"${CMAKE_CURRENT_SOURCE_DIR}/example/GettingStarted/resources/strings\"")
             endif()

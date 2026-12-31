@@ -20,6 +20,9 @@ struct AlertModelPolicy final {
 struct AlertHostStyle final {
     std::optional<AlertTypography> title_typography, description_typography;
     std::optional<StyleColor> icon_background, icon_border, action_text, action_border;
+    StyleColor action_background=figma_defaults::panel_surface_raised;
+    StyleColor destructive_text=figma_defaults::accent_red_text;
+    double action_radius=8, action_padding=8;
     friend bool operator==(const AlertHostStyle&,const AlertHostStyle&)=default;
 };
 template<class Image>struct AlertInputValue final {
@@ -53,23 +56,31 @@ struct AlertHostPolicy final {
         return valid_accessibility_text(input.icon_name)&&input.icon_revision>=0&&
             !(input.icon&&!input.icon_name.empty())&&(!input.icon_source||!input.icon_name.empty())&&
             valid_alert_typography(input.style.title_typography)&&valid_alert_typography(input.style.description_typography)&&
-            color(input.style.icon_background)&&color(input.style.icon_border)&&color(input.style.action_text)&&color(input.style.action_border);
+            color(input.style.icon_background)&&color(input.style.icon_border)&&color(input.style.action_text)&&color(input.style.action_border)&&
+            valid_color_value(input.style.action_background)&&valid_color_value(input.style.destructive_text);
     }
     [[nodiscard]] static ii::core::Result<typename Presentation::ImageInput> prepare_icon(const Input& input,const Model& model,IconCache& icons) {
         auto image=input.icon;const auto& c=model.configuration();const auto count=model.action_count();
-        if(c.show_icon&&!image&&(!input.icon_name.empty()||input.use_default_icon)){
-            const auto name=input.icon_name.empty()?(count==3?"alertFileText":"alertAdjustments"):input.icon_name;
-            auto resolved=icons.resolve(name,input.icon_source,c.icon_extent);
+        // Only an explicit catalog request uses the SVG cache. The host has
+        // already resolved application artwork independently of action count.
+        if(c.show_icon&&!image&&!input.icon_name.empty()){
+            auto resolved=icons.resolve(input.icon_name,input.icon_source,c.icon_extent);
             if(!resolved)return std::unexpected(resolved.error());image=*resolved;
         }
         return Presentation::icon(std::move(image),c.icon_extent,count,
-            input.style.icon_background.value_or(figma_defaults::panel_surface_interactive),
-            input.style.icon_border.value_or(StyleColor{208./255,215./255,226./255,.18}));
+            input.style.icon_background.value_or(StyleColor{0,0,0,0}),
+            input.style.icon_border.value_or(StyleColor{0,0,0,0}));
     }
     [[nodiscard]] static ii::core::Result<ButtonConfiguration> action(const Input& input,const Model& model,unsigned index) {
         auto result=Presentation::template action<ButtonConfiguration,NativeAlertButtonModel>(model,index);
         if(!result)return std::unexpected(result.error());
-        if(input.style.action_text)result->dialog_text=*input.style.action_text;
+        // Use the filled LVUI control surface unless a caller requests a border.
+        result->corner_radius=input.style.action_radius;
+        result->horizontal_padding=input.style.action_padding;
+        result->dialog_style=input.style.action_border.has_value();
+        result->palette.normal=input.style.action_background;
+        result->palette.text=result->dialog_text=input.style.action_text.value_or(figma_defaults::text_title_header_color);
+        if(model.action(index).destructive)result->text_color=input.style.destructive_text;
         if(input.style.action_border)result->dialog_border=*input.style.action_border;
         return result;
     }

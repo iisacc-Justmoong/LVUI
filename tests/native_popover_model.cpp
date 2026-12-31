@@ -6,7 +6,7 @@
 namespace {void require(bool value,const char* message){if(!value)throw std::runtime_error(message);}}
 int main(){
     ii::gui::BasicPopover<lvui::PopoverModelPolicy> model;auto config=model.configuration();
-    require(config.padding==12&&config.margins==8&&config.corner_radius==12&&config.surface_opacity==.25&&config.blur_enabled&&config.motion_enabled,
+    require(config.padding==12&&config.margins==8&&config.corner_radius==12&&config.surface_opacity==.85&&config.blur_enabled&&config.motion_enabled,
         "Popover default design values changed");
     auto natural=model.natural_size({100,50});require(natural&&natural->width==124&&natural->height==74,"Popover natural size is incorrect");
     config.width=200;config.height=100;require(model.set_configuration(config),"Explicit popover geometry was rejected");

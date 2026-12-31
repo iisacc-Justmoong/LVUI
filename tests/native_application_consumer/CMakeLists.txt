@@ -16,10 +16,10 @@ else()
     if(LOCALIZED_APPLICATION)
         # The application, rather than the LVUI package, chooses these adapters.
         find_package(iiJson CONFIG REQUIRED)
-        find_package(iiFileProviderNative CONFIG REQUIRED)
+        find_package(iiFileProvider CONFIG REQUIRED)
         lvui_add_application(InstalledLocalized NAME LocalizedApplication
             SOURCE LocalizedApplication.lvui CONFIGURE_SOURCE LocalizedApplication.cpp
-            LIBRARIES LVUI::Localization iiJson::iiJson iiFileProvider::Native)
+            LIBRARIES LVUI::Localization iiJson::iiJson iiFileProvider::iiFileProvider)
         target_compile_definitions(InstalledLocalized PRIVATE
             "LVUI_EXAMPLE_STRINGS_ROOT=\"${CMAKE_CURRENT_SOURCE_DIR}\"")
     endif()

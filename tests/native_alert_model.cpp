@@ -24,24 +24,24 @@ int main() {
     config.action_text = {"Apply", "Cancel", ""};
     require(alert.set_configuration(config) && alert.action_count() == 2 &&
             alert.description() == "Description", "Alert did not derive its content or action count");
-    auto layout = alert.layout(800, 600, 26, 26);
-    require(layout && layout->frame == lvui::AlertRect{150, 110.5, 500, 379} &&
-            layout->icon == lvui::AlertRect{207, 46, 86, 86} &&
-            layout->title == lvui::AlertRect{24, 160, 452, 26} &&
-            layout->description == lvui::AlertRect{24, 200, 452, 26} &&
-            layout->divider == lvui::AlertRect{24, 262, 452, 1} &&
-            layout->actions[1] == lvui::AlertRect{24, 291, 219, 56} &&
-            layout->actions[0] == lvui::AlertRect{257, 291, 219, 56} &&
-            layout->radius == 36, "Two-action alert geometry changed");
+    auto layout = alert.layout(800, 600, 17, 26);
+    require(layout && layout->frame == lvui::AlertRect{272, 211.5, 256, 177} &&
+            layout->icon == lvui::AlertRect{106, 16, 44, 44} &&
+            layout->title == lvui::AlertRect{16, 68, 224, 17} &&
+            layout->description == lvui::AlertRect{16, 91, 224, 26} &&
+            layout->divider == lvui::AlertRect{16, 133, 224, 0} &&
+            layout->actions[1] == lvui::AlertRect{12, 133, 112, 32} &&
+            layout->actions[0] == lvui::AlertRect{132, 133, 112, 32} &&
+            layout->radius == 12, "Two-action alert geometry changed");
     config.action_text[2] = "Later";
     require(alert.set_configuration(config) && alert.action_count() == 3 &&
             alert.action(1).destructive && alert.action(1).tone == lvui::ButtonTone::normal,
             "Three-action alert did not select the default destructive secondary action");
-    layout = alert.layout(800, 600, 26, 26);
-    require(layout && layout->frame.height == 479 && layout->divider == lvui::AlertRect{0, 262, 500, 1} &&
-            layout->actions[0] == lvui::AlertRect{24, 281, 452, 56} &&
-            layout->actions[1] == lvui::AlertRect{24, 349, 452, 56} &&
-            layout->actions[2] == lvui::AlertRect{24, 417, 452, 44},
+    layout = alert.layout(800, 600, 17, 26);
+    require(layout && layout->frame.height == 257 && layout->divider == lvui::AlertRect{0, 133, 256, 0} &&
+            layout->actions[0] == lvui::AlertRect{12, 133, 232, 32} &&
+            layout->actions[1] == lvui::AlertRect{12, 173, 232, 32} &&
+            layout->actions[2] == lvui::AlertRect{12, 213, 232, 32},
             "Three-action alert geometry changed");
     config.action_count = 1; config.action_text[0].clear(); config.show_icon = false;
     config.description = "Override"; config.shape = lvui::AlertShape::cylinder;
@@ -50,10 +50,10 @@ int main() {
             "Explicit count, empty label or description override failed");
     layout = alert.layout(300, 400, 26, 13);
     require(layout && layout->frame.width == 252 && layout->frame.x == 24 &&
-            layout->icon.width == 0 && layout->divider.x == 24 && layout->divider.width == 204 &&
-            layout->divider.height == 1 && layout->radius == std::min(layout->frame.width, layout->frame.height) / 2,
+            layout->icon.width == 0 && layout->divider.x == 16 && layout->divider.width == 220 &&
+            layout->divider.height == 0 && layout->radius == std::min(layout->frame.width, layout->frame.height) / 2,
             "Narrow or icon-free alert geometry failed");
-    auto configurable=config;configurable.metrics.action_horizontal_inset=40;configurable.metrics.action_gap=10;
+    auto configurable=config;configurable.preferred_width=500;configurable.metrics.action_horizontal_inset=40;configurable.metrics.action_gap=10;
     configurable.action_count=2;configurable.shape=lvui::AlertShape::rounded;
     require(alert.set_configuration(configurable),"Alert rejected supplied layout metrics");
     auto custom=alert.layout(800,600,26,13);

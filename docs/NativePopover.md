@@ -8,7 +8,7 @@
 ```lvui
 import vm EditorBackend
 Window {
-    Popover(id: "details", width: vm.width, surfaceOpacity: 0.25,
+    Popover(id: "details", width: vm.width,
             onOpened: vm.opened, onClosed: vm.closed) {
         VStack { Label(text: vm.description) }
     }
@@ -16,7 +16,7 @@ Window {
 ```
 
 `width`와 `height`의 0은 콘텐츠에 따른 자동 크기이다. 기본 여백은 12, 화면 가장자리
-여백은 8, 반경은 12, 표면 채색 강도는 0.25이다. `surfaceColor`, `primaryColor`, `blurEnabled`, `motionEnabled`, `modal`, `dim`,
+여백은 8, 반경은 12, 표면 채색 강도는 0.85이다. `surfaceColor`, `primaryColor`, `blurEnabled`, `motionEnabled`, `modal`, `dim`,
 `focus`, `clip`, `closeOnEscape`, `closeOnPressOutside`, `closeOnContextRequest`,
 `accessibilityName`과 열림·닫힘·취소 콜백을 설정할 수 있다. 문맥 요청 정책을
 생략하면 일반 외부 클릭 정책을 따른다. 콘텐츠는 하나의 직접 View이며 여러 요소는
@@ -31,7 +31,13 @@ C++ `PopoverConfiguration::placement`는 기본 앵커 배치 또는 창 중앙 
 `close_popup`으로 표시 수명을 제어한다. 닫힘 콜백이 새 팝오버를 열었다면 이전
 취소 이벤트는 새 열린 상태에 전달하지 않는다. 팝오버가 제거되면 핸들도 만료된다.
 
-기본 배경은 원본 LVUI의 `Panel/surfaceSolid`와 공통 유리 패널 재질을 사용한다.
+[LVUI Popover 원본](https://www.figma.com/design/0GkItQYSNIR0lZ3iJhfJzc/LVUI?node-id=997-24)의
+`Background / surfaceSolid` 인스턴스가 참조하는 `Glass 85`를 기준으로 한다.
+기본 틴트는 `Panel/surfaceSolid`를 85%로 적용한다. 방사형 필드 여덟 개를 합성한 뒤
+`Color` 그룹에만 15% 불투명도를 한 번 적용한다. 따라서 작은 창에서도 겹치는
+강조색이 과도하게 진해지지 않는다. 텍스트와 기본 버튼의 색은 영향을 받지 않는다.
+명시한 `surfaceOpacity`는 틴트만 변경한다. 그룹 불투명도를 지원하는 iiGUI의
+`MaterialGradient.h`와 LVUI를 함께 사용해 소비자를 다시 빌드한다.
 범용 호스트에는 16px 배경 흐림, 공통 방사형 악센트, 1px 유리 테두리,
 0.14 불투명도와 1px 오프셋의 안쪽 광택, 아래로 8px 이동한 24px 그림자와
 그림자 불투명도 0.22를 전달한다. 악센트 래스터는 실제 논리 크기와 배율에 맞추어
@@ -89,3 +95,10 @@ API에서도 선언형 `primaryColor` 입력이 생성 코드로 이어지는지
 팝오버가 폐기되면 콜백·배경 공급자와 그라데이션 캐시를 해제한다. macOS arm64의
 독립 iiGUI 설치 소비자와 LVUI 생성·모션·윈도우 악센트 검사를 창 없이 통과했다.
 구형 표면 API에 대한 호환성 검사는 iiGUI에서 유지한다.
+
+---
+수정: Codex (GPT-6) · 2026-12-31 11:30 KST · Figma Glass 85 팝오버의 기본 틴트와 강조색 그룹 불투명도 반영
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-31T11:30:04+09:00 | Figma Glass 85 팝오버의 기본 틴트와 강조색 그룹 불투명도 반영.

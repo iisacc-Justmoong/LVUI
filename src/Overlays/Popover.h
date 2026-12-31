@@ -10,7 +10,11 @@ namespace lvui {
 enum class PopoverPlacement { anchored, centered };
 struct PopoverSize final {double width=0,height=0;friend bool operator==(const PopoverSize&,const PopoverSize&)=default;};
 struct PopoverConfiguration final {
-    double width=0,height=0,padding=12,margins=8,corner_radius=12,surface_opacity=.25;
+    // LVUI Figma 997:25, Glass 85. The Color group is independent of
+    // per-instance surfaceOpacity and of the foreground button palette.
+    inline static constexpr unsigned accent_group_percent=15;
+    double width=0,height=0,padding=12,margins=8,corner_radius=12;
+    double surface_opacity=(100-accent_group_percent)/100.;
     std::optional<StyleColor> surface_color,primary_color;
     bool modal=false,dim=false,focus_on_open=true,clip_content=false,dismiss_on_escape=true,dismiss_on_outside_press=true;
     std::optional<bool> dismiss_on_context_request;

@@ -63,7 +63,7 @@ test('file input preserves browser-owned selection rather than writing a file pa
   assert.doesNotMatch(input, /\svalue=/);
 });
 
-test('controls expose the LVUI default visual structures without losing native semantics', () => {
+test('controls expose the LVUI default visual structures without losing native semantics', async () => {
   const button = render(library.PushButton, {props: {text: 'Button'}}).body;
   const labelButton = render(library.LabelButton, {props: {text: 'Button'}}).body;
   assert.match(button, /data-tone="default"/);
@@ -82,9 +82,26 @@ test('controls expose the LVUI default visual structures without losing native s
   assert.match(combo, /class="lvui-combobox/);
   assert.match(combo, /<select/);
 
-  const alert = render(library.Alert, {props: {open: true, title: 'Title', message: 'Description'}}).body;
+  const styles = await readFile(new URL('../build/package/styles.css', import.meta.url), 'utf8');
+  const popover = styles.match(/\.lvui-popover__panel\s*\{([^}]+)\}/)?.[1] ?? '';
+  const accent = styles.match(/\.lvui-popover__panel::before\s*\{([^}]+)\}/)?.[1] ?? '';
+  assert.match(popover, /background: var\(--lvui-color-surface-solid\)/);
+  assert.doesNotMatch(popover, /opacity:/);
+  assert.match(accent, /opacity: \.15;/);
+  assert.match(accent, /pointer-events: none/);
+  assert.equal(accent.match(/radial-gradient\(/g)?.length, 8);
+  const panel = styles.match(/\.lvui-dialog\[data-alert\]\s*\{([^}]+)\}/)?.[1] ?? '';
+  assert.match(panel, /width: min\(var\(--lvui-theme-metrics-size-256\)/);
+  assert.match(panel, /max-height: calc\(100dvh - 2 \* var\(--lvui-theme-metrics-space-24\)\)/);
+  assert.match(panel, /overflow: auto/);
+  const alert = render(library.Alert, {props: {open: true, title: 'Title', message: 'Description', appIconSource: '/app.png'}}).body;
   assert.match(alert, /data-alert/);
   assert.match(alert, /lvui-alert__icon/);
+  assert.ok(alert.includes('/app.png'));
+  const custom = render(library.Alert, {props: {open: true, image: '/custom.png', appIconSource: '/app.png'}}).body;
+  assert.ok(custom.includes('/custom.png') && !custom.includes('/app.png'));
+  for (const props of [{}, {showIcon: false, image: '/off.png'}, {image: '', appIconSource: '/app.png'}])
+    assert.doesNotMatch(render(library.Alert, {props: {open: true, ...props}}).body, /lvui-alert__icon/);
   assert.match(alert, /lvui-alert__actions/);
   assert.doesNotMatch(alert, /data-three=/);
   const threeActions = render(library.Alert, {props: {open: true, tertiaryText: 'Discard'}}).body;

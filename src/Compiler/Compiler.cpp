@@ -3337,40 +3337,53 @@ class Generator final {
     std::string owned_alert_options(const Inputs& values,bool initial,SourcePosition position)const {
         const auto dynamic=[&](std::string_view name){auto item=values.find(name);return item!=values.end()&&native_expression(item->second->value);};
         if(auto item=values.find("motion");item!=values.end())error(item->second->position,"The independent Alert does not support a motion model yet");
-        if(!dynamic("minWidth")&&!dynamic("maxWidth")&&numeric(values,"minWidth",280,0,8192)>numeric(values,"maxWidth",500,1,8192))
+        if(!dynamic("minWidth")&&!dynamic("maxWidth")&&numeric(values,"minWidth",0,0,8192)>numeric(values,"maxWidth",500,1,8192))
             error(position,"Alert minWidth exceeds maxWidth");
         const auto message=alias_key(values,"message","description");
         const auto first=alias_key(values,"primaryText","button1Text"),second=alias_key(values,"secondaryText","button2Text"),third=alias_key(values,"tertiaryText","button3Text");
-        const auto icon=alias_key(values,"iconSource","appIconSource");
-        if(values.contains("imageSource")&&(values.contains("iconSource")||values.contains("appIconSource")))error(position,"Use one Alert image source");
-        const auto image=values.contains("imageSource")?std::string("imageSource"):icon;
-        auto frame=token_color("--lvui-theme-colors-panel-surface-solid");frame.alpha*=.72;
+        // Use the same typed image service as Image and Avatar. An explicit
+        // empty image suppresses host artwork, even while a URL is unresolved.
+        std::string image;
+        for(auto key:{"image","imageSource","iconSource","appIconSource"}){
+            if(!values.contains(key))continue;
+            if(!image.empty()||values.contains("iconName")||values.contains("iconResolver"))
+                error(position,"Use one Alert image or named icon");
+            image=key;
+        }
         const auto style_color=[](const auto& c){return "lvui::StyleColor{"+decimal(c.red)+", "+decimal(c.green)+", "+decimal(c.blue)+", "+decimal(c.alpha)+"}";};
-        std::string setup="value.configuration.palette.frame = "+style_color(frame)+"; ";
+        std::string setup;
         for(const auto& [field,key]:{
+                std::pair{"configuration.palette.frame","--lvui-theme-colors-panel-surface-solid"},
                 std::pair{"configuration.palette.border","--lvui-material-glass-edge"},
-                std::pair{"configuration.palette.title","--lvui-material-alert-text-primary"},
-                std::pair{"configuration.palette.description","--lvui-material-glass-foreground"},
+                std::pair{"configuration.palette.title","--lvui-theme-colors-text-title-header-color"},
+                std::pair{"configuration.palette.description","--lvui-theme-colors-text-body-color"},
                 std::pair{"configuration.palette.divider","--lvui-material-alert-divider"},
-                std::pair{"style.icon_background","--lvui-theme-colors-accent-blue-subtle"},
-                std::pair{"style.icon_border","--lvui-theme-colors-accent-blue-outline"},
-                std::pair{"style.action_text","--lvui-material-alert-text-primary"},
-                std::pair{"style.action_border","--lvui-material-alert-action-border"}})
+                std::pair{"style.action_text","--lvui-theme-colors-text-title-header-color"},
+                std::pair{"style.action_background","--lvui-theme-colors-panel-surface-raised"},
+                std::pair{"style.destructive_text","--lvui-theme-colors-accent-red-text"}})
             setup+="value."+std::string(field)+" = "+style_color(token_color(key))+"; ";
-        setup+="value.style.title_typography = "+role_typography("title","lvui::AlertTypography")+"; ";
+        setup+="value.style.title_typography = "+role_typography("header","lvui::AlertTypography")+"; ";
         setup+="value.style.description_typography = "+role_typography("body","lvui::AlertTypography")+"; ";
         for(const auto& [field,key]:{
-                std::pair{"action_horizontal_inset","--lvui-theme-metrics-space-24"},
-                std::pair{"action_gap","--lvui-theme-metrics-space-14"},
-                std::pair{"action_height","--lvui-theme-metrics-size-56"},
-                std::pair{"tertiary_action_height","--lvui-theme-metrics-size-44"},
-                std::pair{"three_top_spacing","--lvui-theme-metrics-space-18"},
-                std::pair{"three_bottom_spacing","--lvui-theme-metrics-space-18"},
-                std::pair{"action_vertical_gap","--lvui-theme-metrics-space-12"},
-                std::pair{"two_top_spacing","--lvui-theme-metrics-space-28"},
-                std::pair{"bottom_spacing","--lvui-theme-metrics-space-32"}})
-            setup+="value.configuration.metrics."+std::string(field)+" = "+
-                decimal(token_number(key,std::string_view(key).find("-size-")!=std::string_view::npos?1:0,8192))+"; ";
+                std::pair{"configuration.preferred_width","size-256"},
+                std::pair{"configuration.corner_radius","radius-12"},
+                std::pair{"configuration.icon_extent","size-44"},
+                std::pair{"configuration.content_top","space-16"},
+                std::pair{"configuration.content_bottom","space-16"},
+                std::pair{"configuration.text_padding","space-16"},
+                std::pair{"configuration.icon_spacing","space-8"},
+                std::pair{"configuration.text_spacing","space-6"},
+                std::pair{"configuration.metrics.action_horizontal_inset","space-12"},
+                std::pair{"configuration.metrics.action_gap","space-8"},
+                std::pair{"configuration.metrics.action_height","size-32"},
+                std::pair{"configuration.metrics.tertiary_action_height","size-32"},
+                std::pair{"configuration.metrics.three_bottom_spacing","space-12"},
+                std::pair{"configuration.metrics.action_vertical_gap","space-8"},
+                std::pair{"configuration.metrics.bottom_spacing","space-12"},
+                std::pair{"style.action_radius","radius-8"},
+                std::pair{"style.action_padding","space-8"}})
+            setup+="value."+std::string(field)+" = "+
+                decimal(token_number("--lvui-theme-metrics-"+std::string(key),std::string_view(key).starts_with("size-")?1:0,8192))+"; ";
         if(!values.contains("primaryColor"))setup+="value.configuration.primary_color = "+accent_style(0,initial)+"; ";
         for(const auto& [name,field]:{std::pair{std::string("title"),"title"},std::pair{message,"message"},
                 std::pair{first,"action_text[0]"},std::pair{second,"action_text[1]"},std::pair{third,"action_text[2]"},
@@ -3413,10 +3426,13 @@ class Generator final {
         for(const auto& [name,field]:{std::pair{"cardBackgroundColor","palette.frame"},std::pair{"backdropColor","palette.backdrop"},std::pair{"primaryColor","primary_color"}})
             if(auto item=values.find(name);item!=values.end())setup+="value.configuration."+std::string(field)+" = lvui::native::alert_button_color("+
                 color_expression(item->second->value,item->second->position,initial)+"); ";
-        if(auto item=values.find(image);item!=values.end()){
-            if(dynamic(image))setup+="value.icon = lvui::native::widget_value<ii::gui::WidgetColor>("+expression_code(item->second->value,item->second->position,initial)+"); ";
-            else if(item->second->value.kind==ValueKind::string&&item->second->value.text.empty())setup+="value.use_default_icon = false; ";
-            else error(item->second->position,"Alert image source requires a scoped raster image or an empty string");
+        if(!image.empty()){
+            const auto& source=values.at(image)->value;
+            setup+="value.use_default_icon = false; ";
+            if(source.kind!=ValueKind::string||!source.text.empty()){
+                setup+="if (value.configuration.show_icon) value.icon = "+
+                    resolved_image_expression(values,image,initial,"value.configuration.icon_extent","value.configuration.icon_extent")+"; ";
+            }
         }
         if(auto item=values.find("iconResolver");item!=values.end()){
             if(!dynamic("iconResolver"))error(item->second->position,"Alert icon resolver requires a scoped C++ member");
@@ -6685,7 +6701,7 @@ class Generator final {
         else if(sheet) values=inputs(view,{"id","open","title","description","presentation","detent","cornerRadius","showHeader","showDescription","showCloseButton","showGrabber","scrollContent","preferredWidth","preferredHeight","desktopMargin","contentPadding","topSafeInset","bottomSafeInset","dismissOnBackground","dismissOnEscape","dismissOnDrag","motionEnabled","motion","animationDuration","surfaceColor","backdropColor","accessibilityName","onOpened","onClosed","onCanceled"});
         else if((modal)) values=inputs(view,{"id","open","title","description","desc","message","iconName","iconSource","iconResolver","iconRevision","showIcon","iconSize","iconCornerRadius","iconBackgroundColor","iconBorderColor","buttonCount","primaryText","secondaryText","tertiaryText","primaryEnabled","secondaryEnabled","tertiaryEnabled","minWidth","maxWidth","preferredWidth","sidePadding","frameMinHeight","verticalOffset","frameCornerRadius","shapeStyle","frameColor","backdropColor","dismissOnBackground","dismissOnEscape","motionEnabled","motion","enterDuration","exitDuration","motionOvershoot","initialScale","contentPadding","sectionSpacing","actionSpacing","accessibilityName","onPrimaryClicked","onSecondaryClicked","onTertiaryClicked","onCanceled","onOpened","onClosed"});
         else if((alert_button)) values=inputs(view,{"id","text","enabled","motionEnabled","enterKeyActivation","tone","dialogStyle","width","height","horizontalPadding","cornerRadius","textColor","primaryColor","accessibilityName","method","methods","onClick","onPressed","onReleased","onCanceled"},true);
-        else if((alert)) values=inputs(view,{"id","open","title","message","description","buttonCount","primaryText","secondaryText","tertiaryText","button1Text","button2Text","button3Text","button1Method","button2Method","button3Method","primaryEnabled","secondaryEnabled","tertiaryEnabled","secondaryDestructive","dismissOnBackground","closeOnEscape","minWidth","maxWidth","preferredWidth","sidePadding","cardCornerRadius","shapeStyle","backdropColor","cardBackgroundColor","glassEnabled","glassBlurRadius","shadowEnabled","motionEnabled","motion","enterDuration","exitDuration","motionOvershoot","initialScale","showIcon","appIconSource","imageSource","iconSource","iconName","iconResolver","iconRevision","iconFrameSize","primaryColor","accessibilityName","onPrimaryClicked","onSecondaryClicked","onTertiaryClicked","onDismissed","onOpened","onClosed"});
+        else if((alert)) values=inputs(view,{"id","open","title","message","description","buttonCount","primaryText","secondaryText","tertiaryText","button1Text","button2Text","button3Text","button1Method","button2Method","button3Method","primaryEnabled","secondaryEnabled","tertiaryEnabled","secondaryDestructive","dismissOnBackground","closeOnEscape","minWidth","maxWidth","preferredWidth","sidePadding","cardCornerRadius","shapeStyle","backdropColor","cardBackgroundColor","glassEnabled","glassBlurRadius","shadowEnabled","motionEnabled","motion","enterDuration","exitDuration","motionOvershoot","initialScale","showIcon","image","imageLoader","appIconSource","imageSource","iconSource","iconName","iconResolver","iconRevision","iconFrameSize","primaryColor","accessibilityName","onPrimaryClicked","onSecondaryClicked","onTertiaryClicked","onDismissed","onOpened","onClosed"});
         else { error(view.position,"Component '"+std::string(kind)+"' is not supported by native AOT yet"); }
         const bool image_icon=image_view&&values.contains("iconName");
         if(image_view){
@@ -6702,13 +6718,15 @@ class Generator final {
                 }
             }
         }
+        const bool alert_image=alert&&(values.contains("image")||values.contains("imageSource")||
+            values.contains("iconSource")||values.contains("appIconSource"));
         if(auto loader=values.find("imageLoader");loader!=values.end()){
             const auto source=(media_card||kind=="ListItem")?"previewSource":"source";
-            if(!values.contains(source))error(loader->second->position,"imageLoader requires an image source");
+            if(!alert_image&&!values.contains(source))error(loader->second->position,"imageLoader requires an image source");
             if(!native_expression(loader->second->value))error(loader->second->position,"imageLoader requires a native image resolver");
         }
         const bool scoped_image_source=!values.contains("imageLoader")&&
-            (((image_view||avatar)&&values.contains("source"))||((media_card||kind=="ListItem")&&values.contains("previewSource")&&
+            (alert_image||((image_view||avatar)&&values.contains("source"))||((media_card||kind=="ListItem")&&values.contains("previewSource")&&
                 !(media_card&&(values.contains("previewComponent")||values.contains("contentComponent")||!view.children.empty()))));
         if(scoped_image_source){scoped_image_runtime=true;image_resolver_runtime=true;native_runtime=true;needs_parent_scope=true;}
         bool composite_list_item=view.component->spelling=="ListItemComposite";
@@ -6978,7 +6996,7 @@ class Generator final {
         }
         else if((alert)){
             const auto native="alert_"+variable,derived="alert_inputs_"+variable;
-            const bool dynamic=(!active_window_accent.empty()&&!values.contains("primaryColor"))||std::ranges::any_of(values,[&](const auto& pair){return pair.first!="open"&&pair.first!="visible"&&pair.first!="opacity"&&pair.first!="flex"&&pair.first!="button1Method"&&pair.first!="button2Method"&&pair.first!="button3Method"&&!pair.first.starts_with("on")&&native_expression(pair.second->value);});
+            const bool dynamic=alert_image||(!active_window_accent.empty()&&!values.contains("primaryColor"))||std::ranges::any_of(values,[&](const auto& pair){return pair.first!="open"&&pair.first!="visible"&&pair.first!="opacity"&&pair.first!="flex"&&pair.first!="button1Method"&&pair.first!="button2Method"&&pair.first!="button3Method"&&!pair.first.starts_with("on")&&native_expression(pair.second->value);});
             const auto click=[&](std::string_view name){auto callback=action(values,name);return callback=="{}"?std::string("std::function<void()>{}"):callback;};
             const auto method=[&](std::string_view name){auto callback=button_method(values,name,"lvui::native::ButtonEventValue<ii::gui::Widget>");return callback=="{}"?std::string("std::function<void(const lvui::native::ButtonEventValue<ii::gui::Widget>&)>{}"):callback;};
             const auto callbacks="lvui::native::NativeAlertCallbacksValue<ii::gui::Widget>{.methods = std::array<std::function<void(const lvui::native::ButtonEventValue<ii::gui::Widget>&)>, 3>{"+method("button1Method")+", "+method("button2Method")+", "+method("button3Method")+"}, .clicked = std::array<std::function<void()>, 3>{"+click("onPrimaryClicked")+", "+click("onSecondaryClicked")+", "+click("onTertiaryClicked")+"}, .opened = "+action(values,"onOpened")+", .closed = "+action(values,"onClosed")+", .canceled = "+action(values,"onDismissed")+"}";

@@ -9,6 +9,8 @@
 struct NativeOwnedAlertModel final {
     ii::core::Observable<std::string> title{"Initial"}, message{"Details"};
     ii::core::Observable<int> count{2};
+    // The generated binding borrows no mutable pixel buffers from the backend.
+    ii::core::Observable<std::shared_ptr<const ii::gui::RasterImage>> image{};
     ii::core::Observable<bool> secondaryEnabled{true};
     std::vector<std::string> events;
     void apply(const lvui::native::ButtonEventValue<ii::gui::Widget>& event) {

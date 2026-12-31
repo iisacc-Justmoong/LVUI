@@ -42,7 +42,7 @@ void centered_popover(){
             std::abs(surface->backdrop->inner_highlight_offset_y-1)<.0001&&
             std::abs(surface->backdrop->border.alpha-.22)<.0001&&
             std::abs(surface->backdrop->tint.red-linear(source.red))<.0001&&
-            std::abs(surface->backdrop->tint.alpha-.25)<.0001&&
+            std::abs(surface->backdrop->tint.alpha-.85)<.0001&&
             surface->shadow->blur_radius==24&&surface->shadow->bounds.y==bounds.y+8&&
             std::abs(surface->shadow->color.alpha-.22)<.0001,
             "Popover did not use the shared LVUI glass material and elevation");
@@ -54,6 +54,12 @@ void centered_popover(){
     bool colored=false;const auto pixels=underlay->rgba();
     for(std::size_t i=3;i<pixels.size();i+=4)colored|=pixels[i]>0;
     require(colored,"Popover radial accent image was empty");
+    // Figma groups the eight overlapping radial fields under one 15% color
+    // layer. Its ceiling applies even on a small, densely overlapped panel.
+    for(std::size_t i=3;i<pixels.size();i+=4)
+        require(pixels[i]<=38,"The popover accent exceeded its group opacity");
+    const auto sample=(std::size_t(32+16)*underlay->width()+48+16)*4;
+    require(pixels[sample+3]>=15,"The primary hue disappeared from the popover");
     const auto repeat=take(tree->drawing_snapshot({500,300}));
     require(std::ranges::any_of(repeat.overlays,[&](const auto& layer){return layer.backdrop&&layer.backdrop->underlay==underlay;}),
             "Popover did not reuse its radial accent raster");

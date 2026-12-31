@@ -41,11 +41,23 @@ int main() {
     (void)take(tree->drawing_snapshot({800, 600})); good(alert.open_at(0, 0));
     const auto frame=take(tree->drawing_snapshot({800, 600}));
     const auto& title=text_run(frame,"Initial");const auto& description=text_run(frame,"Details");
-    require(title.font_size==26 && title.line_height==26 && title.font_weight==700 &&
-            near(title.color,ii::gui::srgb_to_linear(ii::gui::WidgetColor{244./255,245./255,247./255,1})) &&
+    require(title.font_size==17 && title.line_height==17 && title.font_weight==600 &&
+            near(title.color,ii::gui::srgb_to_linear(ii::gui::WidgetColor{1,1,1,.9})) &&
             description.font_size==13 && description.line_height==13 && description.font_weight==500 &&
-            near(description.color,ii::gui::srgb_to_linear(ii::gui::WidgetColor{214./255,217./255,223./255,1})),
+            near(description.color,ii::gui::srgb_to_linear(ii::gui::WidgetColor{1,1,1,.8})),
             "Generated Alert did not use its Figma material and typography tokens");
+    require(take(alert.snapshot()).bounds.width==256,"Default generated Alert width changed");
+    const auto baseline=take(alert.snapshot()).bounds.height;
+    auto artwork=take(ii::gui::rgba_image(1,1,{50,100,150,255}));
+    scope->backend_0.image.set(artwork);
+    const auto illustrated=take(tree->drawing_snapshot({800,600}));
+    bool found_image=false;
+    for(const auto& layer:illustrated.overlays)for(const auto& item:layer.images)
+        if(item.image==artwork)found_image=true;
+    require(found_image&&take(alert.snapshot()).bounds.height==baseline+52,"Reactive image was not presented");
+    scope->backend_0.image.set(nullptr);
+    (void)take(tree->drawing_snapshot({800,600}));
+    require(take(alert.snapshot()).bounds.height==baseline,"Clearing the image left a blank slot");
     auto action = take(alert.popup_content("alert.action-0")); good(action.activate());
     require(scope->backend_0.events == std::vector<std::string>{"method", "clicked"},
             "Generated Alert action method and callback did not execute in order");

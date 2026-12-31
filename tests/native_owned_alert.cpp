@@ -76,6 +76,8 @@ int main() {
     bool reenter = false;
     std::optional<lvui::native::AlertInput> reentrant_input;
     detail::WidgetFrameHooks hooks;
+    const auto application_icon=take(rgba_image(1,1,{25,50,75,255}));
+    hooks.application_icon=[application_icon]{return application_icon;};
     hooks.accessibility_changed = [&] {
         if (reenter) { reenter = false; good(alert->set_options(*reentrant_input)); }
     };
@@ -111,7 +113,7 @@ int main() {
     (void)take(tree->drawing_snapshot({800, 600}));
     good(root.open_at(0, 0));
     auto frame = take(root.snapshot());
-    require(frame.modal && frame.dim && frame.bounds.width == 500, "Alert did not open as a centered modal");
+    require(frame.modal && frame.dim && frame.bounds.width == 256, "Alert did not open as a centered modal");
     auto themed=input;
     themed.style.title_typography=lvui::AlertTypography{19,20,600};
     themed.style.description_typography=lvui::AlertTypography{15,16,500};
@@ -126,14 +128,14 @@ int main() {
             "Alert accepted an invalid theme and replaced its retained options");
     good(alert->set_options(input));
     const auto two_action_icon = image(take(tree->drawing_snapshot({800, 600})));
-    require(bool(two_action_icon), "Alert did not render its LVUI-owned default icon");
+    require(two_action_icon==application_icon, "Alert did not render its host application icon");
     auto primary = take(root.popup_content("alert.action-0"));
     auto secondary = take(root.popup_content("alert.action-1"));
     auto tertiary = take(root.popup_content("alert.action-2"));
     const auto old_primary = take(primary.snapshot()).id;
     const auto p = take(primary.snapshot()), s = take(secondary.snapshot());
     require(p.visible && s.visible && !take(tertiary.snapshot()).visible &&
-            s.bounds.x < p.bounds.x && p.bounds.height == 56, "Two alert actions were not arranged correctly");
+            s.bounds.x < p.bounds.x && p.bounds.height == 32, "Two alert actions were not arranged correctly");
     good(primary.activate());
     require(events == std::vector<std::string>{"method", "primary"} && take(root.snapshot()).opened,
             "Alert action ordering or automatic dismissal changed");
@@ -143,10 +145,10 @@ int main() {
     updated.configuration.message = "A longer notice that should wrap when the host becomes narrow.";
     good(alert->set_options(updated));
     const auto three_action_icon = image(take(tree->drawing_snapshot({800, 600})));
-    require(three_action_icon && three_action_icon != two_action_icon, "Alert did not update its icon for three actions");
+    require(three_action_icon && three_action_icon == two_action_icon, "Action count replaced the application icon");
     const auto p3 = take(primary.snapshot()), s3 = take(secondary.snapshot()), t3 = take(tertiary.snapshot());
     require(p3.id == old_primary && p3.bounds.y < s3.bounds.y && s3.bounds.y < t3.bounds.y &&
-            p3.bounds.height == 56 && t3.bounds.height == 44 && !s3.enabled,
+            p3.bounds.height == 32 && t3.bounds.height == 32 && !s3.enabled,
             "Alert update lost retained actions or the vertical layout");
     auto metric_update=updated;metric_update.configuration.metrics.action_height=60;
     metric_update.configuration.metrics.tertiary_action_height=38;
@@ -170,12 +172,12 @@ int main() {
             "An older Alert update overwrote a reentrant update");
     updated = *reentrant_input;
     const auto wide = take(root.snapshot()).bounds;
-    (void)take(tree->drawing_snapshot({300, 600}));
+    (void)take(tree->drawing_snapshot({240, 600}));
     const auto narrow = take(root.snapshot()).bounds;
-    require(narrow.width == 252 && narrow.height > wide.height && !take(alert->layout_failure()),
+    require(narrow.width == 192 && narrow.height > wide.height && !take(alert->layout_failure()),
             "Alert did not fit and remeasure text in the narrow viewport");
     (void)take(tree->drawing_snapshot({800, 600}));
-    require(take(root.snapshot()).bounds.width == 500 && take(root.snapshot()).bounds.height == wide.height,
+    require(take(root.snapshot()).bounds.width == 256 && take(root.snapshot()).bounds.height == wide.height,
             "Alert did not restore its geometry when the viewport widened");
     good(root.close_popup()); good(root.open_at(0, 0));
     require(take(take(root.popup_content("alert.action-0")).snapshot()).id == old_primary,

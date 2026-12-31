@@ -8,7 +8,10 @@
 
 namespace lvui::native {
 // Authored material values and radial edge colors are supplied by the app.
-template<class NativeMaterialModel>struct MaterialGradientPolicy final {
+template<class NativeMaterialModel,unsigned GroupOpacityPercent=100>struct MaterialGradientPolicy final {
+    // The group covers the complete radial image, including overlapping fields.
+    static_assert(GroupOpacityPercent<=100);
+    inline static constexpr double group_opacity=GroupOpacityPercent/100.;
     using Material=NativeMaterialModel;
     inline static constexpr auto edge_rgb=material_radial_defaults::edge_rgb;
     // Apply the authored blue material's saturation/value increase to the
@@ -35,6 +38,6 @@ template<class NativeMaterialModel>struct MaterialGradientPolicy final {
     }
     [[nodiscard]] static constexpr std::uint64_t geometry_revision(const Material&)noexcept{return 0;}
 };
-template<template<class>class NativeGradient,class NativeMaterialModel>
-using MaterialGradientBinding=NativeGradient<MaterialGradientPolicy<NativeMaterialModel>>;
+template<template<class>class NativeGradient,class NativeMaterialModel,unsigned GroupOpacityPercent=100>
+using MaterialGradientBinding=NativeGradient<MaterialGradientPolicy<NativeMaterialModel,GroupOpacityPercent>>;
 } // namespace lvui::native

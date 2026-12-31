@@ -29,21 +29,21 @@ struct AlertTypography final {
 }
 
 struct AlertPalette final {
-    StyleColor frame{figma_defaults::with_alpha(figma_defaults::panel_surface_panel, .85)};
+    StyleColor frame{figma_defaults::panel_surface_solid};
     StyleColor backdrop{0, 0, 0, .4};
     StyleColor border{1, 1, 1, .2};
-    StyleColor title{1, 1, 1, .9};
-    StyleColor description{1, 1, 1, .8};
+    StyleColor title{figma_defaults::text_title_header_color};
+    StyleColor description{figma_defaults::text_body_color};
     StyleColor divider{figma_defaults::material_alert_divider};
     friend bool operator==(const AlertPalette&, const AlertPalette&) = default;
 };
 
 struct AlertLayoutMetrics final {
-    double action_horizontal_inset=24,action_gap=14,action_height=56,tertiary_action_height=44;
-    double three_top_spacing=18,three_bottom_spacing=18,action_vertical_gap=12,two_top_spacing=28,bottom_spacing=32;
+    double action_horizontal_inset=12,action_gap=8,action_height=32,tertiary_action_height=32;
+    double three_top_spacing=0,three_bottom_spacing=12,action_vertical_gap=8,two_top_spacing=0,bottom_spacing=12;
     double rounded_radius_fraction=.4;
     // The separator is separate from the surrounding card border.
-    double divider_thickness=1;
+    double divider_thickness=0;
     friend bool operator==(const AlertLayoutMetrics&,const AlertLayoutMetrics&)=default;
 };
 
@@ -55,10 +55,10 @@ struct AlertConfiguration final {
     std::optional<bool> secondary_destructive;
     std::optional<StyleColor> primary_color;
     bool show_icon = true, dismiss_on_background = false, dismiss_on_escape = false;
-    bool motion_enabled = true, glass_enabled = false, shadow_enabled = false;
-    double minimum_width = 280, maximum_width = 500, preferred_width = 500, side_padding = 24;
-    double content_top = 46, content_bottom = 36, text_padding = 24, icon_spacing = 28, text_spacing = 14;
-    double icon_extent = 86, corner_radius = 36, border_width = 1, blur_radius = 28;
+    bool motion_enabled = true, glass_enabled = false, shadow_enabled = true;
+    double minimum_width = 0, maximum_width = 500, preferred_width = 256, side_padding = 24;
+    double content_top = 16, content_bottom = 16, text_padding = 16, icon_spacing = 8, text_spacing = 6;
+    double icon_extent = 44, corner_radius = 12, border_width = 1, blur_radius = 28;
     double enter_duration_ms = 420, exit_duration_ms = 150, overshoot = 1.45, initial_scale = .92;
     AlertShape shape = AlertShape::rounded;
     AlertPalette palette;

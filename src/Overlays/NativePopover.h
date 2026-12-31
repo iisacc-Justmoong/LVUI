@@ -14,5 +14,5 @@ template<class NativeModel,class NativeMaterial,class NativeGradient>struct Popo
 };
 template<template<class>class NativeModel,template<class>class NativeMaterial,template<class>class NativeGradient,template<class>class NativeHost>
 using PopoverBinding=NativeHost<PopoverHostPolicy<NativeModel<PopoverModelPolicy>,NativeMaterial<MaterialModelPolicy>,
-    MaterialGradientBinding<NativeGradient,NativeMaterial<MaterialModelPolicy>>>>;
+    MaterialGradientBinding<NativeGradient,NativeMaterial<MaterialModelPolicy>,PopoverConfiguration::accent_group_percent>>>;
 } // namespace lvui::native
