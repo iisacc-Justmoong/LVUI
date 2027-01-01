@@ -31,6 +31,9 @@ struct TabConfiguration final {
     double font_size=13,line_height=13;
     unsigned font_weight=500;
     TabPalette palette;
+    // A trailing action occupies this part of the tab surface. With an
+    // action, content starts at the leading inset. Zero keeps centered tabs.
+    double trailing_accessory_width=0;
     friend bool operator==(const TabConfiguration&,const TabConfiguration&)=default;
 };
 struct TabInteraction final {bool enabled=true,hovered=false,pressed=false,focused=false;};

@@ -455,6 +455,44 @@ int main() {
 #endif
     good(next_host.clear_content()); next_tree->close();
 
+    // A soft row is selectable in original document coordinates. Reflow
+    // changes neither the revision nor the line endings in the source.
+    {
+        const std::string original = "가나다라마 😀 one two three four five six seven eight nine ten\r\nend";
+        auto source = take(CodeMemoryDocument::create(original));
+        native::CodeEditorInput wrapped;
+        wrapped.source = source;
+        wrapped.appearance.width = 100;
+        wrapped.appearance.height = 120;
+        wrapped.appearance.wrap_enabled = true;
+        auto device = std::make_shared<detail::WidgetState>([](ii::runtime::Task task) { task(); });
+        auto surface = take(device->content_host({}, "host", {100, 120}));
+        std::optional<CodeEditorTestView> binding;
+        good(surface.set_content([&](WidgetBuilder& builder) -> ii::core::Result<void> {
+            auto value = CodeEditorTestView::create(builder, {}, "wrap", wrapped);
+            if (!value) return std::unexpected(value.error());
+            binding = *value;
+            return {};
+        }));
+        (void)take(device->drawing_snapshot({100, 120}));
+        auto rows = take(binding->frame());
+        require(rows.lines.size() > 2 && rows.lines[0].line == 0 && rows.lines[1].line == 0 &&
+                rows.lines[0].visible_end == rows.lines[1].visible_start, "Missing soft line boundary");
+        good(binding->root().focus());
+        good(device->input({.kind=WidgetInputKind::key_down, .key=WidgetKey::down}));
+        const auto caret = take(binding->snapshot()).selection.caret;
+        require(caret == rows.lines[1].visible_start, "Down skipped the continuation");
+        auto plain = take(binding->appearance());
+        plain.wrap_enabled = false;
+        good(binding->set_appearance(plain));
+        auto current = take(source->snapshot());
+        require(take(binding->frame()).lines.size() == 2 && take(binding->snapshot()).selection.caret == caret &&
+                current->revision() == 0 && take(current->read({0, current->length()}, 1024)) == original,
+                "Changing soft wrap modified document state");
+        good(surface.clear_content());
+        device->close();
+    }
+
     // The clipboard must receive the complete selected source, even when a
     // document read is bounded to 4 MiB and a chunk boundary crosses a scalar.
     std::string report(65535, 'a'); report += "😀한\n";

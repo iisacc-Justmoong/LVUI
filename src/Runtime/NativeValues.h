@@ -97,7 +97,7 @@ auto inferred_assignment([[maybe_unused]] Source& source, Value&& value) {
         return truth(std::forward<Value>(value));
     } else if constexpr (std::floating_point<Target>) {
         const auto number = lvui::native::number(std::forward<Value>(value));
-        if (std::abs(number) > std::numeric_limits<Target>::max())
+        if (std::abs(number) > (std::numeric_limits<Target>::max)())
             throw std::out_of_range("Inferred floating assignment is out of range");
         return static_cast<Target>(number);
     } else return value_copy(std::forward<Value>(value));

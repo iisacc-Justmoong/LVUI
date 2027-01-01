@@ -46,7 +46,7 @@ public:
         auto& slot = slots_[index];
         if (slot.phase != Phase::closed && !previous_native_closed)
             return ii::core::fail(ii::core::ErrorCode::busy, "Application scene is still active");
-        if (slot.generation == std::numeric_limits<std::uint64_t>::max())
+        if (slot.generation == (std::numeric_limits<std::uint64_t>::max)())
             return ii::core::fail(ii::core::ErrorCode::full, "Application scene generation is exhausted");
         if (slot.phase == Phase::active) --active_;
         ++slot.generation;

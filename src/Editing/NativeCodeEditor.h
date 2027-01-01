@@ -15,6 +15,9 @@ struct CodeEditorAppearance final {
     double font_size = 13, line_height = 20, tab_stop = 80, corner_radius = 8;
     bool enabled = true;
     InputFieldPalette palette;
+    // Soft wrapping changes viewport geometry only. Existing source-code
+    // clients keep their horizontal viewport until explicitly enabled.
+    bool wrap_enabled = false;
     friend bool operator==(const CodeEditorAppearance&, const CodeEditorAppearance&) = default;
 };
 template<class Color> [[nodiscard]] inline StyleColor code_editor_color(const Color& value) noexcept {

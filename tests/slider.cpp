@@ -1,8 +1,25 @@
 #include <LVUI/Compiler.h>
+#include <iostream>
 #include <stdexcept>
 #include <string>
 
 int main(){
+    for(bool factory:{false,true}){
+        auto small_size=lvui::compile_native("Window { Slider(size: .small) }",{.view_factory_only=factory});
+        if(!small_size){std::cerr<<small_size.error().message<<'\n';return 1;}
+        const auto& view=*small_size;
+        const auto push=view.find("#pragma push_macro(\"small\")");
+        const auto clear=view.find("#undef small",push);
+        const auto body=view.find("namespace lvui_generated {");
+        const auto size=view.find("lvui::SliderSize::small");
+        const auto end=view.rfind("} // namespace lvui_generated");
+        const auto pop=view.find("#pragma pop_macro(\"small\")");
+        if(!(view.rfind("#include")<push && push<clear && clear<body && body<size &&
+             size<end && end<pop && pop!=view.npos)){
+            std::cerr<<"Slider size must be protected from the Windows small macro after includes, factory="<<factory<<'\n';
+            return 1;
+        }
+    }
     auto code=lvui::compile_native("import vm Model\nWindow { Slider(id: \"slider\", from: 0, to: vm.maximum, value: vm.value, stepSize: 1, width: vm.width, enabled: vm.enabled, onMoved: vm.moved) }");
     if(!code)throw std::runtime_error(code.error().message);
     for(auto token:{"#include <LVUI/NativeSlider.h>","lvui::native::SliderViewBinding<ii::gui::BasicSlider,ii::gui::BasicNativeSlider,ii::gui::CachedSvgDecoder>::create(","lvui::SliderConfiguration","component.set_options(value)"})

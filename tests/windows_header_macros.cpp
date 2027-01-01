@@ -13,6 +13,7 @@
 #endif
 
 #include <LVUI/NativeValues.h>
+#include <LVUI/SceneWindowSet.h>
 #include <LVUI/ListItemPreviewRow.h>
 
 #if !defined(min) || !defined(max)

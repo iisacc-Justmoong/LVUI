@@ -1337,7 +1337,7 @@
       "document_id": "urn:iisacc:document:fa51bb9926687a38420f180f530ff9491610bb013646f7bff3dc415c8bfb920c",
       "source": "docs/WindowsValidation.md",
       "agent_json": "docs/WindowsValidation.agent.json",
-      "source_sha256": "f6d9a4a42da22b2469e0fae326ec81823526277cde7049f2449b1d1628ab5801",
+      "source_sha256": "a6c87488ce8cfc215f3a9c81bd86fc219fc5a6c9fcb277559954ef0ef5f4da18",
       "role": "guide"
     },
     {

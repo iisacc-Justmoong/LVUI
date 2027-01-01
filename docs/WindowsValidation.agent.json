@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/WindowsValidation.md",
-    "sha256": "f6d9a4a42da22b2469e0fae326ec81823526277cde7049f2449b1d1628ab5801",
-    "bytes": 1358,
-    "line_count": 18,
+    "sha256": "a6c87488ce8cfc215f3a9c81bd86fc219fc5a6c9fcb277559954ef0ef5f4da18",
+    "bytes": 3923,
+    "line_count": 39,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -72,6 +72,157 @@
       "start_line": 16,
       "end_line": 18,
       "raw": "전체 구성·빌드·CTest 출력은 `build/`에 저장한다. 공통 Windows 빌드 환경과\n검증 명령은 Workspace의 `SDK/Windows/README.md`를 기준으로 한다.\n컴파일 성공과 실제 테스트·설치 성공을 각각 기록한다.\n"
+    },
+    {
+      "id": "b000008",
+      "kind": "blank",
+      "start_line": 19,
+      "end_line": 19,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 20,
+      "end_line": 20,
+      "raw": "## Windows 헤더를 먼저 포함하는 소비자\n",
+      "level": 2,
+      "title": "Windows 헤더를 먼저 포함하는 소비자",
+      "id": "b000009"
+    },
+    {
+      "id": "b000010",
+      "kind": "blank",
+      "start_line": 21,
+      "end_line": 21,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 22,
+      "end_line": 22,
+      "raw": "Windows SDK의 함수형 `min`과 `max` 매크로가 정의된 상태에서 `NativeValues.h`와 `SceneWindowSet.h`를 포함할 수 있다. 실수 대입 범위와 창 세대 번호 상한을 검사하는 두 곳은 `(std::numeric_limits<T>::max)()`와 같이 함수명을 괄호로 감싸며, 기존 한계값과 오류 처리를 바꾸지 않는다. 소비자의 매크로를 해제하거나 새로 정의하지 않는다.\n",
+      "id": "b000011"
+    },
+    {
+      "id": "b000012",
+      "kind": "blank",
+      "start_line": 23,
+      "end_line": 23,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 24,
+      "end_line": 24,
+      "raw": "MSVC에서는 `LVUIWindowsHeaderMacros` 개체 대상을 빌드한다. 이 대상은 Windows 헤더 뒤에 두 공개 헤더를 포함하고 두 매크로가 보존되는지 확인한다. `LVUI.WindowsHeaderMacros.Source`는 소스에서 노출된 호출을 탐지하며 `LVUI.SceneWindowSet`은 창의 소유권과 닫기 동작을 검사한다.\n",
+      "id": "b000013"
+    },
+    {
+      "id": "b000014",
+      "kind": "blank",
+      "start_line": 25,
+      "end_line": 25,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 26,
+      "end_line": 26,
+      "raw": "## 생성된 뷰와 Windows RPC의 small 매크로\n",
+      "level": 2,
+      "title": "생성된 뷰와 Windows RPC의 small 매크로",
+      "id": "b000015"
+    },
+    {
+      "id": "b000016",
+      "kind": "blank",
+      "start_line": 27,
+      "end_line": 27,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 28,
+      "end_line": 28,
+      "raw": "Windows SDK의 RPC 헤더가 정의한 `small` 매크로는 LVUI 헤더를 읽은 뒤 다시 활성화될 수 있다. `Slider(size: .small)` 등에서 생성된 C++에 `::small`이 들어가면 MSVC가 열거형 멤버를 형식 이름으로 해석할 수 있다. Windows에서만 모든 의존 헤더를 포함한 다음 생성된 선언 앞에서 매크로를 저장하고 해제한다. 생성된 네임스페이스가 끝나면 이전 상태를 복원한다. 일반 출력과 `view_factory_only` 출력에 같은 규칙을 적용한다.\n",
+      "id": "b000017"
+    },
+    {
+      "id": "b000018",
+      "kind": "blank",
+      "start_line": 29,
+      "end_line": 29,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 30,
+      "end_line": 30,
+      "raw": "`LVUI.OwnedSlider.Codegen`은 두 출력 형식에서 마지막 헤더 뒤에 매크로 보존 구간이 시작되고 열거형 참조와 네임스페이스 전체를 감싼 뒤 복원되는지 검사한다. Windows 소비자 검사는 설치한 `lvui-compile`로 뷰를 다시 생성한 다음 Win32 헤더가 포함되는 실제 번역 단위를 MSVC로 빌드한다. 생성된 헤더를 수동으로 수정하지 않는다.\n",
+      "id": "b000019"
+    },
+    {
+      "id": "b000020",
+      "kind": "blank",
+      "start_line": 31,
+      "end_line": 31,
+      "raw": "\n"
+    },
+    {
+      "kind": "thematic_break",
+      "start_line": 32,
+      "end_line": 32,
+      "raw": "---\n",
+      "id": "b000021"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 33,
+      "end_line": 34,
+      "raw": "수정: Codex (GPT-6) · 2027-01-01 10:25 KST · MSVC에서 숫자 변환 및 창 세대 번호의 상한 확인과 공개 헤더의 매크로 보존 시험을 기록한다.\n수정: Codex (GPT-6) · 2027-01-01 11:24 KST · Windows RPC small 매크로에 대한 LVUI 생성 코드의 보호 범위 및 두 출력 형식의 검사를 기록한다.\n",
+      "id": "b000022"
+    },
+    {
+      "id": "b000023",
+      "kind": "blank",
+      "start_line": 35,
+      "end_line": 35,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 36,
+      "end_line": 36,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "id": "b000024"
+    },
+    {
+      "id": "b000025",
+      "kind": "blank",
+      "start_line": 37,
+      "end_line": 37,
+      "raw": "\n"
+    },
+    {
+      "kind": "list",
+      "start_line": 38,
+      "end_line": 39,
+      "raw": "- 변경: Codex | 2027-01-01T10:25:20+09:00 | MSVC에서 숫자 변환 및 창 세대 번호의 상한 확인과 공개 헤더의 매크로 보존 시험을 기록한다.\n- 변경: Codex | 2027-01-01T11:24:01+09:00 | Windows RPC small 매크로에 대한 LVUI 생성 코드의 보호 범위 및 두 출력 형식의 검사를 기록한다.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2027-01-01T10:25:20+09:00 | MSVC에서 숫자 변환 및 창 세대 번호의 상한 확인과 공개 헤더의 매크로 보존 시험을 기록한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2027-01-01T11:24:01+09:00 | Windows RPC small 매크로에 대한 LVUI 생성 코드의 보호 범위 및 두 출력 형식의 검사를 기록한다.",
+          "checked": null
+        }
+      ],
+      "id": "b000026"
     }
   ],
   "outline": [
@@ -82,6 +233,30 @@
       "title": "Windows 검증",
       "anchor": "windows-검증",
       "start_line": 1
+    },
+    {
+      "block_id": "b000009",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "Windows 헤더를 먼저 포함하는 소비자",
+      "anchor": "windows-헤더를-먼저-포함하는-소비자",
+      "start_line": 20
+    },
+    {
+      "block_id": "b000015",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "생성된 뷰와 Windows RPC의 small 매크로",
+      "anchor": "생성된-뷰와-windows-rpc의-small-매크로",
+      "start_line": 26
+    },
+    {
+      "block_id": "b000024",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 36
     }
   ],
   "indexes": {
@@ -92,6 +267,34 @@
         "text": "LVUI 자체 구현으로 생성되어야 하며, 프레임워크 옵션 없이도 성공해야 한다.",
         "basis": "lexical_match",
         "context": "paragraph"
+      },
+      {
+        "block_id": "b000005",
+        "line": 12,
+        "text": "조사 문서와 스냅샷을 재생성한 뒤 `--check`로 다시 검증한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000005",
+        "line": 14,
+        "text": "보존한다. 생성 결과의 실제 바이트와 수정 시각을 회귀 검사한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000011",
+        "line": 22,
+        "text": "Windows SDK의 함수형 `min`과 `max` 매크로가 정의된 상태에서 `NativeValues.h`와 `SceneWindowSet.h`를 포함할 수 있다. 실수 대입 범위와 창 세대 번호 상한을 검사하는 두 곳은 `(std::numeric_limits<T>::max)()`와 같이 함수명을 괄호로 감싸며, 기존 한계값과 오류 처리를 바꾸지 않는다. 소비자의 매크로를 해제하거나 새로 정의하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000019",
+        "line": 30,
+        "text": "`LVUI.OwnedSlider.Codegen`은 두 출력 형식에서 마지막 헤더 뒤에 매크로 보존 구간이 시작되고 열거형 참조와 네임스페이스 전체를 감싼 뒤 복원되는지 검사한다. Windows 소비자 검사는 설치한 `lvui-compile`로 뷰를 다시 생성한 다음 Win32 헤더가 포함되는 실제 번역 단위를 MSVC로 빌드한다. 생성된 헤더를 수동으로 수정하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
       }
     ],
     "commands": [],
@@ -99,7 +302,7 @@
     "tables": []
   },
   "provenance": {
-    "generator": "workspace-docs",
+    "generator": "codex-document-projection",
     "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true

@@ -2915,7 +2915,8 @@ class Generator final {
             if(auto item=values.find(name);item!=values.end())setup+="value.configuration."+field+" = "+(dynamic(name)?"lvui::native::truth("+expression_code(item->second->value,item->second->position,initial)+")":boolean(values,name,name=="enabled"))+"; ";
         if(auto item=values.find("visible");item!=values.end())setup+="value.visible = "+
             (dynamic("visible")?"lvui::native::truth("+expression_code(item->second->value,item->second->position,initial)+")":boolean(values,"visible",true))+"; ";
-        for(const auto& [name,field,lo,hi]:{std::tuple{"height","height",1.,8192.},std::tuple{"iconSize","icon_size",1.,256.},std::tuple{"minimumWidth","minimum_width",1.,8192.}})
+        for(const auto& [name,field,lo,hi]:{std::tuple{"height","height",1.,8192.},std::tuple{"iconSize","icon_size",1.,256.},
+                std::tuple{"minimumWidth","minimum_width",1.,8192.},std::tuple{"trailingAccessoryWidth","trailing_accessory_width",0.,8192.}})
             if(auto item=values.find(name);item!=values.end())setup+="value.configuration."+std::string(field)+" = "+(dynamic(name)?"lvui::native::number("+expression_code(item->second->value,item->second->position,initial)+")":decimal(numeric(values,name,0,lo,hi)))+"; ";
         if(auto item=values.find("tabStyle");item!=values.end()){
             std::string style;
@@ -4136,8 +4137,8 @@ class Generator final {
             }else if(name=="fontFamily"||name=="accessibilityName"){
                 field=name=="fontFamily"?"font_family":"accessibility_name";
                 expression=dynamic?"lvui::native::text("+expression_code(input->value,input->position,initial)+")":literal(text(values,name));
-            }else if(name=="enabled"){
-                field="enabled";expression=dynamic?"lvui::native::truth("+expression_code(input->value,input->position,initial)+")":boolean(values,name,true);
+            }else if(name=="enabled"||name=="wrapEnabled"){
+                field=name=="enabled"?"enabled":"wrap_enabled";expression=dynamic?"lvui::native::truth("+expression_code(input->value,input->position,initial)+")":boolean(values,name,name=="enabled");
             }else continue;
             result+="value."+field+" = "+expression+"; ";
         }
@@ -6646,7 +6647,7 @@ class Generator final {
         else if(window_noise)values=inputs(view,{"id","width","height","color","primaryColor","noiseStrength","blurRadius","grainStrength"});
         else if(focus_ring)values=inputs(view,{"id","width","height","radius","strokeWidth","color","active","motionEnabled","motion"});
         else if(tooltip)values=inputs(view,{"id","targetId","target","text","anchorX","anchorY","availableRect","preferredPlacement","automatic","scrollContent","motionEnabled","maximumWidth","maximumHeight","contentPadding","edgeMargin","cornerRadius","tailLength","tailWidth","delay","timeout","hideDelay","animationDuration","surfaceColor","borderColor","primaryColor","surfaceOpacity","backdrop","motion","accessibilityName","onOpened","onClosed"});
-        else if((code_editor))values=inputs(view,{"id","model","editor","sourceRevision","text","fontFamily","accessibilityName","width","height","editorHeight","insetHorizontal","insetVertical","cornerRadius","fontPixelSize","textLineHeight","tabStopDistance","enabled","readOnly","textColor","backgroundColor","backgroundColorHover","selectionColor","focusColor","caretColor","onDocumentEdited","onSelectionChanged"});
+        else if((code_editor))values=inputs(view,{"id","model","editor","sourceRevision","text","fontFamily","accessibilityName","width","height","editorHeight","insetHorizontal","insetVertical","cornerRadius","fontPixelSize","textLineHeight","tabStopDistance","enabled","wrapEnabled","readOnly","textColor","backgroundColor","backgroundColorHover","selectionColor","focusColor","caretColor","onDocumentEdited","onSelectionChanged"});
         else if(link)values=inputs(view,{"id","text","href","to","params","router","navigator","targetComponent","replace","enabled","underline","tone","linkColor","hoverColor","pressedColor","disabledColor","horizontalPadding","verticalPadding","minimumHeight","cornerRadius","width","height","showFocusRing","accessibilityName","method","methods","onClick","onPressed","onReleased","onCanceled","onNavigated","onNavigationFailed"},true);
         else if(router){values=inputs(view,{"id","router","width","height"});if(!values.contains("router"))error(view.position,"PageRouter requires a scoped router member");}
         else if((hierarchy_item))values=inputs(view,{"id","text","label","itemKey","itemId","count","countView","enabled","activatable","selectable","selected","expanded","showChevron","hasChildItems","dragPreviewActive","indentLevel","width","itemWidth","height","rowHeight","indentStep","iconSize","chevronSize","baseLeftPadding","rowRightPadding","leadingSpacing","cornerRadius","countWidth","iconName","iconSource","iconRevision","accessibilityName","textColorNormal","textColorDisabled","rowBackgroundColorIdle","rowBackgroundColorHover","rowBackgroundColorPressed","rowBackgroundColorActive","rowBackgroundColorInactive","rowBackgroundColorDrag","focusColor","onClick","onExpansionChanged"},true);
@@ -6674,7 +6675,7 @@ class Generator final {
         else if((kind=="HelpButton")) values=inputs(view,{"id","text","enabled","motionEnabled","enterKeyActivation","tone","method","methods","onClick","onPressed","onReleased","onCanceled","width","height","horizontalPadding","cornerRadius","fontSize","lineHeight","textOffsetY","accessibilityName","backgroundColor","hoverColor","pressedColor","textColor","disabledTextColor"},true);
         else if((kind=="ListItem")) values=inputs(view,{"id","type","size","label","text","description","detail","iconName","icon","iconSource","iconRevision","accessibilityName","selected","enabled","interactive","selectable","showDescription","showChevron","showTrailingIcon","showValue","value","valueWidth","showDate","showFolders","showTags","folderLabel1","folderLabel2","tagLabel1","tagLabel2","dateText","metadata1","metadata2","statusText","bookmarkIconName","durationText","mediaDetail","previewIconName","previewSource","imageLoader","previewSize","showPreview","previewComponent","footerComponent","leadingComponent","trailingComponent","trailingWidth","trailingHeight","showLeadingIcon","showBookmark","showMetadata","detailHorizontalPadding","sectionSpacing","contentSpacing","checked","toggleEnabled","selectionEnabled","showToggle","showSelection","primaryAction","secondaryAction","moreMenu","moreItems","showPrimaryAction","showSecondaryAction","showMoreMenu","actionWidth","slotPadding","slotSpacing","quantity","minimumQuantity","maximumQuantity","stepSize","quantityWidth","quantitySpacing","quantityLabel","optionLabel","modeLabel","scopeLabel","stepperEnabled","showStepper","stepperArrow","stepperTone","selector","selectorIndex","selectorWidth","selectorEnabled","showSelector","unitSelector","unitIndex","unitSelectorWidth","unitSelectorEnabled","showUnitSelector","segments","segmentIndex","segmentWidth","segmentsEnabled","showSegments","inputText1","inputPlaceholder1","inputText2","inputPlaceholder2","fieldLabel1","fieldLabel2","inputWidth","inputHeight","inputEnabled1","inputReadOnly1","showInput1","inputEnabled2","inputReadOnly2","showInput2","width","height","leftPadding","rightPadding","iconSize","spacing","cornerRadius","chevronSize","textColor","descriptionColor","disabledTextColor","backgroundColor","hoverColor","pressedColor","selectedColor","focusColor","onClick","onCheckedChanged","onEdited","onActionTriggered","onActionValuesTriggered","onActionEvent","onMenuItemTriggered","onMenuSelectionTriggered","onQuantityChanged","onSelectorIndexChanged","onUnitIndexChanged","onSegmentIndexChanged","onInputTextChanged","onInputSubmitted","onInputText2Changed","onInput2Submitted"},true);
         else if((button)) values=inputs(view,{"id","text","enabled","motionEnabled","enterKeyActivation","pointerFocusVisible","tone","checkable","checked","selectionStyle","method","methods","onClick","onPressed","onReleased","onCanceled","iconMode","iconName","iconSource","iconRevision","iconSize","icon","width","height","horizontalPadding","cornerRadius","iconSpacing","fontSize","lineHeight","textOffsetY","borderColor","borderWidth","primaryColor","hoverColor","pressedColor","normalColor","normalHoverColor","normalPressedColor","selectedColor","dangerColor","dangerHoverColor","dangerPressedColor","disabledBackgroundColor","textColor","disabledTextColor","accessibilityName"},true);
-        else if((tab)) values=inputs(view,{"id","text","iconName","iconSource","iconRevision","badge","enabled","selected","tabStyle","iconSize","minimumWidth","height","accessibilityName","onClick"},true);
+        else if((tab)) values=inputs(view,{"id","text","iconName","iconSource","iconRevision","badge","enabled","selected","tabStyle","iconSize","minimumWidth","trailingAccessoryWidth","height","accessibilityName","onClick"},true);
         else if((tabbar)) values=inputs(view,{"id","spacing","minimumTabWidth","currentIndex","autoSelect","accessibilityName","onCurrentIndexChanged"});
         else if(mobile_tab)values=inputs(view,{"id","text","iconName","iconSource","iconRevision","badge","badgeDot","badgeAccessibilityName","selected","enabled","showLabel","drawSelection","motionEnabled","platformStyle","width","height","focusColor","accessibilityName","onClick"},true);
         else if(kind=="MobileNavigationBar"||kind=="MobileTabBar") values=inputs(view,{"id","model","search","width","bottomSafeInset","currentIndex","autoSelect","enabled","platformStyle","materialEnabled","motionEnabled","accessibilityName","onActivated","onSearchRequested"});
@@ -7696,7 +7697,7 @@ class Generator final {
                 if(values.contains("editor"))body+=input+".editor = lvui::native::widget_value<ii::gui::WidgetColor>("+scoped_member(values,"editor")+"); ";
                 body+="\n";
             }
-            const auto appearance=[](std::string_view name){return name=="width"||name=="height"||name=="editorHeight"||name=="insetHorizontal"||name=="insetVertical"||name=="cornerRadius"||name=="fontPixelSize"||name=="textLineHeight"||name=="tabStopDistance"||name=="fontFamily"||name=="accessibilityName"||name=="enabled"||name=="textColor"||name=="backgroundColor"||name=="backgroundColorHover"||name=="selectionColor"||name=="focusColor"||name=="caretColor";};
+            const auto appearance=[](std::string_view name){return name=="width"||name=="height"||name=="editorHeight"||name=="insetHorizontal"||name=="insetVertical"||name=="cornerRadius"||name=="fontPixelSize"||name=="textLineHeight"||name=="tabStopDistance"||name=="wrapEnabled"||name=="fontFamily"||name=="accessibilityName"||name=="enabled"||name=="textColor"||name=="backgroundColor"||name=="backgroundColorHover"||name=="selectionColor"||name=="focusColor"||name=="caretColor";};
             const bool dynamic=std::ranges::any_of(values,[&](const auto& pair){return appearance(pair.first)&&native_expression(pair.second->value);});
             if(dynamic){body+="            auto "+derived+"_result = native_bindings->derive([scope]([[maybe_unused]] lvui::native::ReadContext& context) { return "+owned_code_editor_appearance(values,false)+"; });\n"
                 "            if (!"+derived+"_result) return std::unexpected("+derived+"_result.error());\n"
@@ -8812,6 +8813,18 @@ public:
                 (value.custom_chrome ? ", .chrome = ii::gui::WindowChrome::custom" :
                                        ", .chrome = ii::gui::WindowChrome::system") + "}";
         };
+        const auto declarations = result.size();
+        const auto finish_header = [&]() -> std::string {
+            result += "};\n} // namespace lvui_generated\n";
+            // The RPC small macro may be restored by LVUI or defined by a user include.
+            // Protect generated enum names after every include, for both output modes.
+            if (result.find("::small", declarations) != std::string::npos) {
+                result.insert(declarations,
+                    "\n#if defined(_WIN32)\n#pragma push_macro(\"small\")\n#undef small\n#endif\n");
+                result += "#if defined(_WIN32)\n#pragma pop_macro(\"small\")\n#endif\n";
+            }
+            return std::move(result);
+        };
         result += "\nnamespace lvui_generated {\n";
         if (owned_list_item_composite_runtime) result +=
             "namespace detail_list_composite {\n"
@@ -9707,7 +9720,7 @@ public:
         return construct(widgets, native_parent, {}, nullptr, {}, std::move(application), scene_index)LVUI" + std::string(window_close_runtime ? ", std::move(scene_close_guard)" : "") + R"LVUI();
     }
 )LVUI";
-        if (options.view_factory_only) return result + "};\n} // namespace lvui_generated\n";
+        if (options.view_factory_only) return finish_header();
         result+="    static ii::core::Result<ii::gui::WidgetMount> mount(ii::gui::Host& host"+scope_parameters+
                 std::string(application_root?", std::shared_ptr<ApplicationOwner> application = {}":"")+
                 std::string(multiple_scenes?", std::size_t scene_index = 0":"")+
@@ -10105,9 +10118,8 @@ public:
             "        return {};\n    }\n"
             "    ii::gui::WidgetMount widgets() const { return native_widget_; }\n"
             + std::string(window_close_runtime ? "    std::shared_ptr<lvui::native::WindowCloseGuard> window_close_guard() const { return close_guard_; }\n" : "")
-            + accessors + "private:\n    ii::gui::WidgetMount native_widget_;\n" + std::string(multiple_scenes?"    std::size_t scene_index_ = 0;\n":"") + std::string(window_close_runtime?"    std::shared_ptr<lvui::native::WindowCloseGuard> close_guard_ = std::make_shared<lvui::native::WindowCloseGuard>();\n":"") + std::string(scope.empty() ? "" : "    std::shared_ptr<Scope> scope_;\n") +
-            "};\n} // namespace lvui_generated\n";
-        return result;
+            + accessors + "private:\n    ii::gui::WidgetMount native_widget_;\n" + std::string(multiple_scenes?"    std::size_t scene_index_ = 0;\n":"") + std::string(window_close_runtime?"    std::shared_ptr<lvui::native::WindowCloseGuard> close_guard_ = std::make_shared<lvui::native::WindowCloseGuard>();\n":"") + std::string(scope.empty() ? "" : "    std::shared_ptr<Scope> scope_;\n");
+        return finish_header();
     }
 };
 } // namespace
